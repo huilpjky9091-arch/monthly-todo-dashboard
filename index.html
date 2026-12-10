@@ -563,6 +563,16 @@
             <span id="theme-icon">🌙</span>
             <span id="theme-label">โหมดสีดำ</span>
           </button>
+
+          <button id="btn-security-modal" type="button" class="btn-theme" aria-label="ตั้งค่าการเข้ารหัสข้อมูล">
+            <span id="sec-icon">🔓</span>
+            <span id="sec-label">เข้ารหัส</span>
+          </button>
+
+          <button id="btn-lock-now" type="button" class="btn-theme hidden" aria-label="ล็อกหน้าจอทันที">
+            <span>🔒</span>
+            <span>ล็อก</span>
+          </button>
         </div>
       </div>
 
@@ -784,6 +794,58 @@
         <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
           <button id="btn-cancel-edit" type="button" class="btn-sm">ยกเลิก</button>
           <button type="submit" class="btn-primary">บันทึก</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Lock Screen Overlay -->
+  <div id="lock-screen" class="modal-overlay hidden" style="z-index: 80; backdrop-filter: blur(12px); background: rgba(9, 13, 22, 0.85);">
+    <div class="dash-card" style="width: 100%; max-width: 390px; text-align: center;">
+      <div style="font-size: 2.2rem; margin-bottom: 0.5rem;">🔒</div>
+      <h2 style="margin: 0 0 0.35rem; font-size: 1.15rem;">ข้อมูลถูกเข้ารหัสไว้ (AES-256)</h2>
+      <p style="margin: 0 0 1rem; font-size: 0.8rem; color: var(--text-soft);">กรอกรหัสผ่านของคุณเพื่อถอดรหัสและเปิดดู Checklist</p>
+      <form id="unlock-form" style="display: flex; flex-direction: column; gap: 0.75rem;">
+        <input id="unlock-passcode" type="password" required placeholder="กรอกรหัสผ่าน..." class="dash-input" autocomplete="current-password" />
+        <div id="unlock-error" class="hidden" style="font-size: 0.78rem; color: var(--danger); font-weight: 600;">รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่</div>
+        <button id="btn-unlock-submit" type="submit" class="btn-primary">ปลดล็อก</button>
+      </form>
+      <div style="margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--border-color);">
+        <button id="btn-forgot-reset" type="button" class="btn-sm" style="color: var(--danger); border-color: transparent; background: transparent;">
+          ลืมรหัสผ่าน? ล้างข้อมูลเริ่มต้นใหม่
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Security / Encryption Modal -->
+  <div id="security-modal" class="modal-overlay hidden" style="z-index: 70;">
+    <div class="dash-card" style="width: 100%; max-width: 430px;">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem;">
+        <h3 style="margin: 0; font-size: 1.02rem;">🔐 การเข้ารหัสข้อมูล (AES-256-GCM)</h3>
+        <button id="btn-close-security" type="button" class="nav-arrow-btn">✕</button>
+      </div>
+      <p id="sec-status-desc" style="margin: 0 0 0.9rem; font-size: 0.8rem; color: var(--text-soft);">
+        ตั้งรหัสผ่านเพื่อเข้ารหัสข้อมูลทั้งหมดในเบราว์เซอร์ด้วย AES-256-GCM (PBKDF2) ป้องกันผู้อื่นเปิดอ่าน
+      </p>
+      <form id="security-form" style="display: flex; flex-direction: column; gap: 0.75rem;">
+        <div>
+          <label for="sec-pass-1" style="display: block; font-size: 0.75rem; font-weight: 600; margin-bottom: 0.25rem; color: var(--text-muted);">รหัสผ่านใหม่ *</label>
+          <input id="sec-pass-1" type="password" required minlength="4" placeholder="อย่างน้อย 4 ตัวอักษร" class="dash-input" />
+        </div>
+        <div>
+          <label for="sec-pass-2" style="display: block; font-size: 0.75rem; font-weight: 600; margin-bottom: 0.25rem; color: var(--text-muted);">ยืนยันรหัสผ่าน *</label>
+          <input id="sec-pass-2" type="password" required minlength="4" placeholder="พิมพ์รหัสผ่านอีกครั้ง" class="dash-input" />
+        </div>
+        <div id="sec-form-error" class="hidden" style="font-size: 0.78rem; color: var(--danger); font-weight: 600;"></div>
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; margin-top: 0.25rem;">
+          <button id="btn-disable-encryption" type="button" class="btn-sm hidden" style="background: var(--danger-soft); color: var(--danger); border-color: transparent;">
+            ยกเลิกการเข้ารหัส
+          </button>
+          <div style="display: flex; gap: 0.5rem; margin-left: auto;">
+            <button id="btn-cancel-security" type="button" class="btn-sm">ปิด</button>
+            <button id="btn-save-security" type="submit" class="btn-primary">บันทึกและเข้ารหัส</button>
+          </div>
         </div>
       </form>
     </div>
@@ -1598,9 +1660,179 @@
         renderAll();
       });
 
+      const ENC_STORAGE_KEY = 'daily_monthly_todo_encrypted_v1';
+      let activePasscode = null;
+
+      async function deriveAesKey(passcode, saltBytes) {
+        const enc = new TextEncoder();
+        const keyMaterial = await crypto.subtle.importKey(
+          'raw',
+          enc.encode(passcode),
+          'PBKDF2',
+          false,
+          ['deriveKey']
+        );
+        return crypto.subtle.deriveKey(
+          { name: 'PBKDF2', salt: saltBytes, iterations: 100000, hash: 'SHA-256' },
+          keyMaterial,
+          { name: 'AES-GCM', length: 256 },
+          false,
+          ['encrypt', 'decrypt']
+        );
+      }
+
+      function bytesToB64(bytes) {
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin);
+      }
+
+      function b64ToBytes(b64) {
+        const bin = atob(b64);
+        const out = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
+      }
+
+      async function encryptAndStore(dataObj, passcode) {
+        const salt = crypto.getRandomValues(new Uint8Array(16));
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const key = await deriveAesKey(passcode, salt);
+        const encoded = new TextEncoder().encode(JSON.stringify(dataObj));
+        const cipherBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, encoded);
+        const payload = {
+          v: 1,
+          alg: 'AES-256-GCM',
+          salt: bytesToB64(salt),
+          iv: bytesToB64(iv),
+          data: bytesToB64(new Uint8Array(cipherBuf)),
+        };
+        localStorage.setItem(ENC_STORAGE_KEY, JSON.stringify(payload));
+        localStorage.removeItem(STORAGE_KEY);
+      }
+
+      async function decryptFromStore(passcode) {
+        const raw = localStorage.getItem(ENC_STORAGE_KEY);
+        if (!raw) return null;
+        const payload = JSON.parse(raw);
+        const salt = b64ToBytes(payload.salt);
+        const iv = b64ToBytes(payload.iv);
+        const cipherBytes = b64ToBytes(payload.data);
+        const key = await deriveAesKey(passcode, salt);
+        const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, cipherBytes);
+        return JSON.parse(new TextDecoder().decode(plainBuf));
+      }
+
+      function updateSecurityUI() {
+        const isEncrypted = Boolean(localStorage.getItem(ENC_STORAGE_KEY));
+        document.getElementById('sec-icon').textContent = isEncrypted ? '🔐' : '🔓';
+        document.getElementById('sec-label').textContent = isEncrypted ? 'เข้ารหัสแล้ว' : 'เข้ารหัส';
+        document.getElementById('btn-lock-now').classList.toggle('hidden', !isEncrypted);
+        document.getElementById('btn-disable-encryption').classList.toggle('hidden', !isEncrypted);
+      }
+
+      // Override saveState to transparently encrypt when passcode is active
+      const _plainSave = saveState;
+      saveState = function (next = state) {
+        if (activePasscode) {
+          encryptAndStore(next, activePasscode).catch((e) => console.warn('Encrypt save failed', e));
+        } else {
+          _plainSave(next);
+        }
+      };
+
+      document.getElementById('btn-security-modal').addEventListener('click', () => {
+        document.getElementById('sec-pass-1').value = '';
+        document.getElementById('sec-pass-2').value = '';
+        document.getElementById('sec-form-error').classList.add('hidden');
+        updateSecurityUI();
+        document.getElementById('security-modal').classList.remove('hidden');
+      });
+
+      document.getElementById('btn-close-security').addEventListener('click', () => {
+        document.getElementById('security-modal').classList.add('hidden');
+      });
+      document.getElementById('btn-cancel-security').addEventListener('click', () => {
+        document.getElementById('security-modal').classList.add('hidden');
+      });
+
+      document.getElementById('security-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const p1 = document.getElementById('sec-pass-1').value;
+        const p2 = document.getElementById('sec-pass-2').value;
+        const errEl = document.getElementById('sec-form-error');
+        if (p1 !== p2) {
+          errEl.textContent = 'รหัสผ่านทั้งสองช่องไม่ตรงกัน';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        activePasscode = p1;
+        await encryptAndStore(state, activePasscode);
+        updateSecurityUI();
+        document.getElementById('security-modal').classList.add('hidden');
+      });
+
+      document.getElementById('btn-disable-encryption').addEventListener('click', () => {
+        if (!confirm('ต้องการยกเลิกการเข้ารหัสและเก็บข้อมูลแบบปกติใช่หรือไม่?')) return;
+        activePasscode = null;
+        localStorage.removeItem(ENC_STORAGE_KEY);
+        _plainSave(state);
+        updateSecurityUI();
+        document.getElementById('security-modal').classList.add('hidden');
+      });
+
+      document.getElementById('btn-lock-now').addEventListener('click', () => {
+        if (!localStorage.getItem(ENC_STORAGE_KEY)) return;
+        activePasscode = null;
+        document.getElementById('unlock-passcode').value = '';
+        document.getElementById('unlock-error').classList.add('hidden');
+        document.getElementById('lock-screen').classList.remove('hidden');
+      });
+
+      document.getElementById('unlock-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const pass = document.getElementById('unlock-passcode').value;
+        const errEl = document.getElementById('unlock-error');
+        try {
+          const decrypted = await decryptFromStore(pass);
+          if (decrypted && Array.isArray(decrypted.dailyMatrixTasks)) {
+            activePasscode = pass;
+            state = decrypted;
+            applyTheme(state.theme || 'light');
+            renderAll();
+            updateSecurityUI();
+            document.getElementById('lock-screen').classList.add('hidden');
+            errEl.classList.add('hidden');
+          } else {
+            errEl.classList.remove('hidden');
+          }
+        } catch {
+          errEl.classList.remove('hidden');
+        }
+      });
+
+      document.getElementById('btn-forgot-reset').addEventListener('click', () => {
+        if (!confirm('หากล้างข้อมูล รายการที่เข้ารหัสไว้จะถูกลบทั้งหมด ต้องการดำเนินการต่อหรือไม่?')) return;
+        activePasscode = null;
+        localStorage.removeItem(ENC_STORAGE_KEY);
+        localStorage.removeItem(STORAGE_KEY);
+        state = createSeedData();
+        _plainSave(state);
+        applyTheme(state.theme);
+        renderAll();
+        updateSecurityUI();
+        document.getElementById('lock-screen').classList.add('hidden');
+      });
+
       document.getElementById('todo-date').value = toISODate(viewYear, viewMonth, now.getDate());
-      applyTheme(state.theme);
-      renderAll();
+      if (localStorage.getItem(ENC_STORAGE_KEY)) {
+        updateSecurityUI();
+        document.getElementById('lock-screen').classList.remove('hidden');
+      } else {
+        applyTheme(state.theme);
+        renderAll();
+        updateSecurityUI();
+      }
     })();
   </script>
 </body>
