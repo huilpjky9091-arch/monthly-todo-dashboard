@@ -564,14 +564,14 @@
             <span id="theme-label">โหมดสีดำ</span>
           </button>
 
-          <button id="btn-security-modal" type="button" class="btn-theme" aria-label="ตั้งค่าการเข้ารหัสข้อมูล">
-            <span id="sec-icon">🔓</span>
-            <span id="sec-label">เข้ารหัส</span>
+          <button id="btn-account-badge" type="button" class="btn-theme" aria-label="จัดการบัญชี">
+            <span>👤</span>
+            <span id="account-name-label">บัญชี</span>
           </button>
 
-          <button id="btn-lock-now" type="button" class="btn-theme hidden" aria-label="ล็อกหน้าจอทันที">
-            <span>🔒</span>
-            <span>ล็อก</span>
+          <button id="btn-logout" type="button" class="btn-theme hidden" aria-label="ออกจากระบบหรือสลับบัญชี">
+            <span>🚪</span>
+            <span>สลับบัญชี</span>
           </button>
         </div>
       </div>
@@ -799,52 +799,82 @@
     </div>
   </div>
 
-  <!-- Lock Screen Overlay -->
-  <div id="lock-screen" class="modal-overlay hidden" style="z-index: 80; backdrop-filter: blur(12px); background: rgba(9, 13, 22, 0.85);">
-    <div class="dash-card" style="width: 100%; max-width: 390px; text-align: center;">
-      <div style="font-size: 2.2rem; margin-bottom: 0.5rem;">🔒</div>
-      <h2 style="margin: 0 0 0.35rem; font-size: 1.15rem;">ข้อมูลถูกเข้ารหัสไว้ (AES-256)</h2>
-      <p style="margin: 0 0 1rem; font-size: 0.8rem; color: var(--text-soft);">กรอกรหัสผ่านของคุณเพื่อถอดรหัสและเปิดดู Checklist</p>
-      <form id="unlock-form" style="display: flex; flex-direction: column; gap: 0.75rem;">
-        <input id="unlock-passcode" type="password" required placeholder="กรอกรหัสผ่าน..." class="dash-input" autocomplete="current-password" />
-        <div id="unlock-error" class="hidden" style="font-size: 0.78rem; color: var(--danger); font-weight: 600;">รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่</div>
-        <button id="btn-unlock-submit" type="submit" class="btn-primary">ปลดล็อก</button>
-      </form>
-      <div style="margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--border-color);">
-        <button id="btn-forgot-reset" type="button" class="btn-sm" style="color: var(--danger); border-color: transparent; background: transparent;">
-          ลืมรหัสผ่าน? ล้างข้อมูลเริ่มต้นใหม่
-        </button>
+  <!-- Multi-Account Encrypted Login / Register Screen -->
+  <div id="auth-screen" class="modal-overlay hidden" style="z-index: 80; backdrop-filter: blur(12px); background: rgba(9, 13, 22, 0.88);">
+    <div class="dash-card" style="width: 100%; max-width: 410px;">
+      <div style="text-align: center; margin-bottom: 1rem;">
+        <div style="font-size: 2rem; margin-bottom: 0.35rem;">🔐</div>
+        <h2 style="margin: 0 0 0.25rem; font-size: 1.2rem;">บัญชี Checklist เข้ารหัสส่วนตัว</h2>
+        <p style="margin: 0; font-size: 0.78rem; color: var(--text-soft);">ข้อมูลของแต่ละบัญชีถูกเข้ารหัสแยกกันด้วย AES-256-GCM</p>
       </div>
+
+      <div style="display: flex; gap: 0.35rem; margin-bottom: 1rem; padding: 0.25rem; border-radius: 10px; background: var(--bg-subtle);">
+        <button id="auth-tab-login" type="button" class="tab-btn active" style="flex: 1;">เข้าสู่ระบบ</button>
+        <button id="auth-tab-register" type="button" class="tab-btn" style="flex: 1;">สร้างบัญชีใหม่</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" style="display: flex; flex-direction: column; gap: 0.75rem;">
+        <div>
+          <label for="login-username" style="display: block; font-size: 0.75rem; font-weight: 600; margin-bottom: 0.25rem; color: var(--text-muted);">ชื่อบัญชี *</label>
+          <input id="login-username" list="existing-accounts-list" type="text" required placeholder="พิมพ์หรือเลือกชื่อบัญชี..." class="dash-input" autocomplete="username" />
+          <datalist id="existing-accounts-list"></datalist>
+        </div>
+        <div>
+          <label for="login-password" style="display: block; font-size: 0.75rem; font-weight: 600; margin-bottom: 0.25rem; color: var(--text-muted);">รหัสผ่าน *</label>
+          <input id="login-password" type="password" required placeholder="กรอกรหัสผ่าน..." class="dash-input" autocomplete="current-password" />
+        </div>
+        <div id="login-error" class="hidden" style="font-size: 0.78rem; color: var(--danger); font-weight: 600;"></div>
+        <button id="btn-login-submit" type="submit" class="btn-primary">เข้าสู่ระบบ &amp; ถอดรหัส</button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="register-form" class="hidden" style="display: flex; flex-direction: column; gap: 0.75rem;">
+        <div>
+          <label for="reg-username" style="display: block; font-size: 0.75rem; font-weight: 600; margin-bottom: 0.25rem; color: var(--text-muted);">ชื่อบัญชีใหม่ (ห้ามซ้ำกับที่มีอยู่) *</label>
+          <input id="reg-username" type="text" required minlength="2" placeholder="เช่น somchai, mywork..." class="dash-input" autocomplete="username" />
+        </div>
+        <div>
+          <label for="reg-password" style="display: block; font-size: 0.75rem; font-weight: 600; margin-bottom: 0.25rem; color: var(--text-muted);">ตั้งรหัสผ่าน *</label>
+          <input id="reg-password" type="password" required minlength="4" placeholder="อย่างน้อย 4 ตัวอักษร" class="dash-input" autocomplete="new-password" />
+        </div>
+        <div>
+          <label for="reg-password-2" style="display: block; font-size: 0.75rem; font-weight: 600; margin-bottom: 0.25rem; color: var(--text-muted);">ยืนยันรหัสผ่าน *</label>
+          <input id="reg-password-2" type="password" required minlength="4" placeholder="พิมพ์รหัสผ่านอีกครั้ง" class="dash-input" autocomplete="new-password" />
+        </div>
+        <div id="reg-error" class="hidden" style="font-size: 0.78rem; color: var(--danger); font-weight: 600;"></div>
+        <button id="btn-register-submit" type="submit" class="btn-primary">สร้างบัญชีและเข้ารหัส</button>
+      </form>
     </div>
   </div>
 
-  <!-- Security / Encryption Modal -->
-  <div id="security-modal" class="modal-overlay hidden" style="z-index: 70;">
-    <div class="dash-card" style="width: 100%; max-width: 430px;">
+  <!-- Account Management Modal -->
+  <div id="account-modal" class="modal-overlay hidden" style="z-index: 70;">
+    <div class="dash-card" style="width: 100%; max-width: 420px;">
       <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem;">
-        <h3 style="margin: 0; font-size: 1.02rem;">🔐 การเข้ารหัสข้อมูล (AES-256-GCM)</h3>
-        <button id="btn-close-security" type="button" class="nav-arrow-btn">✕</button>
+        <h3 style="margin: 0; font-size: 1.02rem;">👤 บัญชีปัจจุบัน: <span id="modal-acc-name" style="color: var(--accent);"></span></h3>
+        <button id="btn-close-account" type="button" class="nav-arrow-btn">✕</button>
       </div>
-      <p id="sec-status-desc" style="margin: 0 0 0.9rem; font-size: 0.8rem; color: var(--text-soft);">
-        ตั้งรหัสผ่านเพื่อเข้ารหัสข้อมูลทั้งหมดในเบราว์เซอร์ด้วย AES-256-GCM (PBKDF2) ป้องกันผู้อื่นเปิดอ่าน
+      <p style="margin: 0 0 0.9rem; font-size: 0.8rem; color: var(--text-soft);">
+        ข้อมูลทั้งหมดของบัญชีนี้ถูกเข้ารหัสด้วย AES-256-GCM คุณสามารถเปลี่ยนรหัสผ่านหรือลบบัญชีนี้ได้
       </p>
-      <form id="security-form" style="display: flex; flex-direction: column; gap: 0.75rem;">
+      <form id="change-pass-form" style="display: flex; flex-direction: column; gap: 0.75rem;">
         <div>
-          <label for="sec-pass-1" style="display: block; font-size: 0.75rem; font-weight: 600; margin-bottom: 0.25rem; color: var(--text-muted);">รหัสผ่านใหม่ *</label>
-          <input id="sec-pass-1" type="password" required minlength="4" placeholder="อย่างน้อย 4 ตัวอักษร" class="dash-input" />
+          <label for="ch-pass-1" style="display: block; font-size: 0.75rem; font-weight: 600; margin-bottom: 0.25rem; color: var(--text-muted);">เปลี่ยนรหัสผ่านใหม่</label>
+          <input id="ch-pass-1" type="password" required minlength="4" placeholder="อย่างน้อย 4 ตัวอักษร" class="dash-input" />
         </div>
         <div>
-          <label for="sec-pass-2" style="display: block; font-size: 0.75rem; font-weight: 600; margin-bottom: 0.25rem; color: var(--text-muted);">ยืนยันรหัสผ่าน *</label>
-          <input id="sec-pass-2" type="password" required minlength="4" placeholder="พิมพ์รหัสผ่านอีกครั้ง" class="dash-input" />
+          <label for="ch-pass-2" style="display: block; font-size: 0.75rem; font-weight: 600; margin-bottom: 0.25rem; color: var(--text-muted);">ยืนยันรหัสผ่านใหม่</label>
+          <input id="ch-pass-2" type="password" required minlength="4" placeholder="พิมพ์รหัสผ่านอีกครั้ง" class="dash-input" />
         </div>
-        <div id="sec-form-error" class="hidden" style="font-size: 0.78rem; color: var(--danger); font-weight: 600;"></div>
+        <div id="ch-pass-error" class="hidden" style="font-size: 0.78rem; color: var(--danger); font-weight: 600;"></div>
         <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; margin-top: 0.25rem;">
-          <button id="btn-disable-encryption" type="button" class="btn-sm hidden" style="background: var(--danger-soft); color: var(--danger); border-color: transparent;">
-            ยกเลิกการเข้ารหัส
+          <button id="btn-delete-account" type="button" class="btn-sm" style="background: var(--danger-soft); color: var(--danger); border-color: transparent;">
+            ลบบัญชีนี้
           </button>
           <div style="display: flex; gap: 0.5rem; margin-left: auto;">
-            <button id="btn-cancel-security" type="button" class="btn-sm">ปิด</button>
-            <button id="btn-save-security" type="submit" class="btn-primary">บันทึกและเข้ารหัส</button>
+            <button id="btn-cancel-account" type="button" class="btn-sm">ปิด</button>
+            <button id="btn-save-new-pass" type="submit" class="btn-primary">บันทึกรหัสผ่านใหม่</button>
           </div>
         </div>
       </form>
@@ -1660,18 +1690,13 @@
         renderAll();
       });
 
-      const ENC_STORAGE_KEY = 'daily_monthly_todo_encrypted_v1';
+      const ACCOUNTS_STORAGE_KEY = 'daily_monthly_todo_accounts_v1';
+      let currentAccountName = null;
       let activePasscode = null;
 
       async function deriveAesKey(passcode, saltBytes) {
         const enc = new TextEncoder();
-        const keyMaterial = await crypto.subtle.importKey(
-          'raw',
-          enc.encode(passcode),
-          'PBKDF2',
-          false,
-          ['deriveKey']
-        );
+        const keyMaterial = await crypto.subtle.importKey('raw', enc.encode(passcode), 'PBKDF2', false, ['deriveKey']);
         return crypto.subtle.deriveKey(
           { name: 'PBKDF2', salt: saltBytes, iterations: 100000, hash: 'SHA-256' },
           keyMaterial,
@@ -1694,27 +1719,41 @@
         return out;
       }
 
-      async function encryptAndStore(dataObj, passcode) {
+      function getAccountsMap() {
+        try {
+          const raw = localStorage.getItem(ACCOUNTS_STORAGE_KEY);
+          return raw ? JSON.parse(raw) : {};
+        } catch {
+          return {};
+        }
+      }
+
+      function saveAccountsMap(map) {
+        localStorage.setItem(ACCOUNTS_STORAGE_KEY, JSON.stringify(map));
+      }
+
+      async function encryptAccountData(username, dataObj, passcode) {
         const salt = crypto.getRandomValues(new Uint8Array(16));
         const iv = crypto.getRandomValues(new Uint8Array(12));
         const key = await deriveAesKey(passcode, salt);
         const encoded = new TextEncoder().encode(JSON.stringify(dataObj));
         const cipherBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, encoded);
-        const payload = {
+        const map = getAccountsMap();
+        map[username] = {
           v: 1,
           alg: 'AES-256-GCM',
           salt: bytesToB64(salt),
           iv: bytesToB64(iv),
           data: bytesToB64(new Uint8Array(cipherBuf)),
+          updatedAt: new Date().toISOString(),
         };
-        localStorage.setItem(ENC_STORAGE_KEY, JSON.stringify(payload));
-        localStorage.removeItem(STORAGE_KEY);
+        saveAccountsMap(map);
       }
 
-      async function decryptFromStore(passcode) {
-        const raw = localStorage.getItem(ENC_STORAGE_KEY);
-        if (!raw) return null;
-        const payload = JSON.parse(raw);
+      async function decryptAccountData(username, passcode) {
+        const map = getAccountsMap();
+        const payload = map[username];
+        if (!payload) return null;
         const salt = b64ToBytes(payload.salt);
         const iv = b64ToBytes(payload.iv);
         const cipherBytes = b64ToBytes(payload.data);
@@ -1723,116 +1762,178 @@
         return JSON.parse(new TextDecoder().decode(plainBuf));
       }
 
-      function updateSecurityUI() {
-        const isEncrypted = Boolean(localStorage.getItem(ENC_STORAGE_KEY));
-        document.getElementById('sec-icon').textContent = isEncrypted ? '🔐' : '🔓';
-        document.getElementById('sec-label').textContent = isEncrypted ? 'เข้ารหัสแล้ว' : 'เข้ารหัส';
-        document.getElementById('btn-lock-now').classList.toggle('hidden', !isEncrypted);
-        document.getElementById('btn-disable-encryption').classList.toggle('hidden', !isEncrypted);
+      function refreshAccountDatalist() {
+        const map = getAccountsMap();
+        const names = Object.keys(map);
+        document.getElementById('existing-accounts-list').innerHTML = names
+          .map((n) => `<option value="${escapeHtml(n)}"></option>`)
+          .join('');
       }
 
-      // Override saveState to transparently encrypt when passcode is active
+      function updateAccountUI() {
+        const loggedIn = Boolean(currentAccountName && activePasscode);
+        document.getElementById('account-name-label').textContent = loggedIn ? currentAccountName : 'บัญชี';
+        document.getElementById('btn-logout').classList.toggle('hidden', !loggedIn);
+      }
+
+      function showAuthScreen(defaultMode = 'login') {
+        refreshAccountDatalist();
+        const hasAccounts = Object.keys(getAccountsMap()).length > 0;
+        const mode = hasAccounts ? defaultMode : 'register';
+        switchAuthTab(mode);
+        document.getElementById('login-error').classList.add('hidden');
+        document.getElementById('reg-error').classList.add('hidden');
+        document.getElementById('auth-screen').classList.remove('hidden');
+      }
+
+      function switchAuthTab(mode) {
+        const isLogin = mode === 'login';
+        document.getElementById('auth-tab-login').classList.toggle('active', isLogin);
+        document.getElementById('auth-tab-register').classList.toggle('active', !isLogin);
+        document.getElementById('login-form').classList.toggle('hidden', !isLogin);
+        document.getElementById('register-form').classList.toggle('hidden', isLogin);
+      }
+
+      // Override saveState to always save encrypted under currentAccountName
       const _plainSave = saveState;
       saveState = function (next = state) {
-        if (activePasscode) {
-          encryptAndStore(next, activePasscode).catch((e) => console.warn('Encrypt save failed', e));
+        if (currentAccountName && activePasscode) {
+          encryptAccountData(currentAccountName, next, activePasscode).catch((e) => console.warn('Encrypt save failed', e));
         } else {
           _plainSave(next);
         }
       };
 
-      document.getElementById('btn-security-modal').addEventListener('click', () => {
-        document.getElementById('sec-pass-1').value = '';
-        document.getElementById('sec-pass-2').value = '';
-        document.getElementById('sec-form-error').classList.add('hidden');
-        updateSecurityUI();
-        document.getElementById('security-modal').classList.remove('hidden');
-      });
+      document.getElementById('auth-tab-login').addEventListener('click', () => switchAuthTab('login'));
+      document.getElementById('auth-tab-register').addEventListener('click', () => switchAuthTab('register'));
 
-      document.getElementById('btn-close-security').addEventListener('click', () => {
-        document.getElementById('security-modal').classList.add('hidden');
-      });
-      document.getElementById('btn-cancel-security').addEventListener('click', () => {
-        document.getElementById('security-modal').classList.add('hidden');
-      });
-
-      document.getElementById('security-form').addEventListener('submit', async (e) => {
+      document.getElementById('register-form').addEventListener('submit', async (e) => {
         e.preventDefault();
-        const p1 = document.getElementById('sec-pass-1').value;
-        const p2 = document.getElementById('sec-pass-2').value;
-        const errEl = document.getElementById('sec-form-error');
+        const username = document.getElementById('reg-username').value.trim();
+        const p1 = document.getElementById('reg-password').value;
+        const p2 = document.getElementById('reg-password-2').value;
+        const errEl = document.getElementById('reg-error');
+
+        if (!username) return;
+        const map = getAccountsMap();
+        const exists = Object.keys(map).some((k) => k.toLowerCase() === username.toLowerCase());
+        if (exists) {
+          errEl.textContent = 'ชื่อบัญชีนี้มีอยู่แล้ว กรุณาใช้ชื่ออื่น';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        if (p1 !== p2) {
+          errEl.textContent = 'รหัสผ่านทั้งสองช่องไม่ตรงกัน';
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        const freshState = createSeedData();
+        await encryptAccountData(username, freshState, p1);
+        currentAccountName = username;
+        activePasscode = p1;
+        state = freshState;
+        applyTheme(state.theme);
+        renderAll();
+        updateAccountUI();
+        document.getElementById('reg-username').value = '';
+        document.getElementById('reg-password').value = '';
+        document.getElementById('reg-password-2').value = '';
+        document.getElementById('auth-screen').classList.add('hidden');
+      });
+
+      document.getElementById('login-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const inputName = document.getElementById('login-username').value.trim();
+        const pass = document.getElementById('login-password').value;
+        const errEl = document.getElementById('login-error');
+        const map = getAccountsMap();
+        const matchedKey = Object.keys(map).find((k) => k.toLowerCase() === inputName.toLowerCase());
+
+        if (!matchedKey) {
+          errEl.textContent = 'ไม่พบชื่อบัญชีนี้ในระบบ';
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        try {
+          const decrypted = await decryptAccountData(matchedKey, pass);
+          if (decrypted && Array.isArray(decrypted.dailyMatrixTasks)) {
+            currentAccountName = matchedKey;
+            activePasscode = pass;
+            state = decrypted;
+            applyTheme(state.theme || 'light');
+            renderAll();
+            updateAccountUI();
+            document.getElementById('login-password').value = '';
+            document.getElementById('auth-screen').classList.add('hidden');
+            errEl.classList.add('hidden');
+          } else {
+            errEl.textContent = 'รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่';
+            errEl.classList.remove('hidden');
+          }
+        } catch {
+          errEl.textContent = 'รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่';
+          errEl.classList.remove('hidden');
+        }
+      });
+
+      document.getElementById('btn-logout').addEventListener('click', () => {
+        currentAccountName = null;
+        activePasscode = null;
+        updateAccountUI();
+        showAuthScreen('login');
+      });
+
+      document.getElementById('btn-account-badge').addEventListener('click', () => {
+        if (!currentAccountName) {
+          showAuthScreen('login');
+          return;
+        }
+        document.getElementById('modal-acc-name').textContent = currentAccountName;
+        document.getElementById('ch-pass-1').value = '';
+        document.getElementById('ch-pass-2').value = '';
+        document.getElementById('ch-pass-error').classList.add('hidden');
+        document.getElementById('account-modal').classList.remove('hidden');
+      });
+
+      document.getElementById('btn-close-account').addEventListener('click', () => {
+        document.getElementById('account-modal').classList.add('hidden');
+      });
+      document.getElementById('btn-cancel-account').addEventListener('click', () => {
+        document.getElementById('account-modal').classList.add('hidden');
+      });
+
+      document.getElementById('change-pass-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const p1 = document.getElementById('ch-pass-1').value;
+        const p2 = document.getElementById('ch-pass-2').value;
+        const errEl = document.getElementById('ch-pass-error');
         if (p1 !== p2) {
           errEl.textContent = 'รหัสผ่านทั้งสองช่องไม่ตรงกัน';
           errEl.classList.remove('hidden');
           return;
         }
         activePasscode = p1;
-        await encryptAndStore(state, activePasscode);
-        updateSecurityUI();
-        document.getElementById('security-modal').classList.add('hidden');
+        await encryptAccountData(currentAccountName, state, activePasscode);
+        document.getElementById('account-modal').classList.add('hidden');
       });
 
-      document.getElementById('btn-disable-encryption').addEventListener('click', () => {
-        if (!confirm('ต้องการยกเลิกการเข้ารหัสและเก็บข้อมูลแบบปกติใช่หรือไม่?')) return;
+      document.getElementById('btn-delete-account').addEventListener('click', () => {
+        if (!confirm(`ต้องการลบบัญชี "${currentAccountName}" และข้อมูลทั้งหมดของบัญชีนี้ถาวรใช่หรือไม่?`)) return;
+        const map = getAccountsMap();
+        delete map[currentAccountName];
+        saveAccountsMap(map);
+        currentAccountName = null;
         activePasscode = null;
-        localStorage.removeItem(ENC_STORAGE_KEY);
-        _plainSave(state);
-        updateSecurityUI();
-        document.getElementById('security-modal').classList.add('hidden');
-      });
-
-      document.getElementById('btn-lock-now').addEventListener('click', () => {
-        if (!localStorage.getItem(ENC_STORAGE_KEY)) return;
-        activePasscode = null;
-        document.getElementById('unlock-passcode').value = '';
-        document.getElementById('unlock-error').classList.add('hidden');
-        document.getElementById('lock-screen').classList.remove('hidden');
-      });
-
-      document.getElementById('unlock-form').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const pass = document.getElementById('unlock-passcode').value;
-        const errEl = document.getElementById('unlock-error');
-        try {
-          const decrypted = await decryptFromStore(pass);
-          if (decrypted && Array.isArray(decrypted.dailyMatrixTasks)) {
-            activePasscode = pass;
-            state = decrypted;
-            applyTheme(state.theme || 'light');
-            renderAll();
-            updateSecurityUI();
-            document.getElementById('lock-screen').classList.add('hidden');
-            errEl.classList.add('hidden');
-          } else {
-            errEl.classList.remove('hidden');
-          }
-        } catch {
-          errEl.classList.remove('hidden');
-        }
-      });
-
-      document.getElementById('btn-forgot-reset').addEventListener('click', () => {
-        if (!confirm('หากล้างข้อมูล รายการที่เข้ารหัสไว้จะถูกลบทั้งหมด ต้องการดำเนินการต่อหรือไม่?')) return;
-        activePasscode = null;
-        localStorage.removeItem(ENC_STORAGE_KEY);
-        localStorage.removeItem(STORAGE_KEY);
-        state = createSeedData();
-        _plainSave(state);
-        applyTheme(state.theme);
-        renderAll();
-        updateSecurityUI();
-        document.getElementById('lock-screen').classList.add('hidden');
+        document.getElementById('account-modal').classList.add('hidden');
+        updateAccountUI();
+        showAuthScreen('register');
       });
 
       document.getElementById('todo-date').value = toISODate(viewYear, viewMonth, now.getDate());
-      if (localStorage.getItem(ENC_STORAGE_KEY)) {
-        updateSecurityUI();
-        document.getElementById('lock-screen').classList.remove('hidden');
-      } else {
-        applyTheme(state.theme);
-        renderAll();
-        updateSecurityUI();
-      }
+      updateAccountUI();
+      showAuthScreen('login');
     })();
   </script>
 </body>
