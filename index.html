@@ -1524,7 +1524,7 @@
 
       function switchTab(tabName) {
         activeTab = tabName;
-        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.getAttribute('data-tab') === tabName));
+        document.querySelectorAll('.tabs-bar .tab-btn').forEach((b) => b.classList.toggle('active', b.getAttribute('data-tab') === tabName));
         document.getElementById('tab-sheets').classList.toggle('hidden', tabName !== 'sheets');
         document.getElementById('tab-extra').classList.toggle('hidden', tabName !== 'extra');
         document.getElementById('tab-history').classList.toggle('hidden', tabName !== 'history');
@@ -1569,7 +1569,7 @@
         renderAll();
       });
 
-      document.querySelectorAll('.tab-btn').forEach((btn) => {
+      document.querySelectorAll('.tabs-bar .tab-btn').forEach((btn) => {
         btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
       });
 
