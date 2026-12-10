@@ -281,6 +281,9 @@
     @media (max-width: 540px) {
       .kpi-grid { gap: 0.7rem; }
       .dash-card { padding: 1rem; }
+      .tab-btn { padding: 0.4rem 0.65rem; font-size: 0.8rem; }
+      .cal-cell { min-height: 64px; padding: 0.35rem; }
+      .cal-cell-head { flex-direction: column; align-items: flex-start !important; gap: 2px; }
     }
 
     .kpi-label { font-size: 0.75rem; font-weight: 600; color: var(--text-soft); }
@@ -957,7 +960,7 @@
 
         let svg = `<svg viewBox="0 0 ${svgW} ${svgH}" style="width: 100%; min-width: 640px; height: auto; display: block;" role="img" aria-label="กราฟแสดงสิ่งที่ทำไปแล้วในแต่ละวันสำหรับรายเดือน">`;
 
-        const ticks = 4;
+        const ticks = Math.min(4, maxVal);
         for (let i = 0; i <= ticks; i++) {
           const yPos = padT + (plotH * i) / ticks;
           const val = Math.round(maxVal - (maxVal * i) / ticks);
@@ -1185,7 +1188,7 @@
           html += `
             <button type="button" data-cal-iso="${iso}" class="cal-cell"
               style="border-color: ${isSelected ? 'var(--accent)' : isToday ? 'var(--warning)' : 'var(--border-color)'}; border-width: ${isSelected || isToday ? '2px' : '1px'};">
-              <div style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
+              <div class="cal-cell-head" style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
                 <span style="font-size: 0.78rem; font-weight: 700; ${isToday ? 'text-decoration: underline;' : ''}">${d}</span>
                 ${total > 0 ? `<span style="padding: 1px 6px; border-radius: 6px; font-size: 0.68rem; font-weight: 700; background: ${badgeBg}; color: ${badgeColor};">${done}/${total}</span>` : ''}
               </div>
