@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Monthly TO-DO LIST Dashboard ตารางเช็กลิสต์รายเดือน 12 เดือน เก็บประวัติ กราฟแสดงสิ่งที่ทำไปแล้วในแต่ละวัน และสลับธีมสีขาว-สีดำ" />
+  <meta name="description" content="Monthly &amp; Daily TO-DO LIST Dashboard ตารางเช็กลิสต์รายวัน (1-31) และรายเดือน (JAN-DEC) เก็บประวัติ กราฟรายวัน และสลับธีมสีขาว-สีดำ" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-  <title>Monthly TO-DO LIST &amp; Daily Progress Dashboard</title>
+  <title>Daily &amp; Monthly TO-DO LIST Dashboard</title>
   <style>
     [data-theme="light"] {
       --bg-page: #F1F4F8;
@@ -101,8 +101,8 @@
 
     .brand {
       display: flex;
-      align-items: center;
-      gap: 0.75rem;
+      align-items: baseline;
+      gap: 0.55rem;
     }
 
     .brand-script {
@@ -115,7 +115,7 @@
     }
 
     .brand-caps {
-      font-size: 1.05rem;
+      font-size: 1rem;
       font-weight: 600;
       letter-spacing: 0.12em;
       color: var(--text-muted);
@@ -215,7 +215,7 @@
       gap: 1.35rem;
     }
 
-    .dash-card {
+    .dash-card, .sheet-card {
       background-color: var(--bg-card);
       border: 1px solid var(--border-color);
       box-shadow: var(--shadow-card);
@@ -234,47 +234,40 @@
     .kpi-value { font-size: 1.65rem; font-weight: 700; margin-top: 0.2rem; line-height: 1.2; }
     .kpi-sub { font-size: 0.74rem; color: var(--text-muted); margin-top: 0.2rem; }
 
-    /* Paper-Style Monthly TO-DO LIST Matrix */
-    .sheet-card {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-color);
-      box-shadow: var(--shadow-card);
-      border-radius: 14px;
-      padding: 1.35rem;
-    }
-
+    /* Sheet Header */
     .sheet-header {
       display: flex;
       flex-wrap: wrap;
       align-items: flex-end;
       justify-content: space-between;
       gap: 0.75rem;
-      margin-bottom: 1rem;
+      margin-bottom: 0.85rem;
     }
 
     .sheet-title-wrap {
       display: flex;
       align-items: baseline;
-      gap: 0.55rem;
+      gap: 0.5rem;
       flex-wrap: wrap;
     }
 
     .sheet-title-script {
       font-family: Georgia, "Times New Roman", serif;
       font-style: italic;
-      font-size: 2rem;
+      font-size: 1.85rem;
       font-weight: 700;
       color: var(--text-main);
       line-height: 1;
     }
 
     .sheet-title-caps {
-      font-size: 1.35rem;
+      font-size: 1.2rem;
       font-weight: 500;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.12em;
       color: var(--text-muted);
     }
 
+    /* Matrix Tables (Daily 1-31 & Monthly JAN-DEC) */
     .matrix-scroll {
       width: 100%;
       overflow-x: auto;
@@ -284,16 +277,18 @@
 
     .matrix-table {
       width: 100%;
-      min-width: 820px;
       border-collapse: collapse;
       table-layout: fixed;
     }
+
+    .matrix-table.monthly-grid { min-width: 820px; }
+    .matrix-table.daily-grid { min-width: 1120px; }
 
     .matrix-table th,
     .matrix-table td {
       border: 1px solid var(--border-grid);
       padding: 0;
-      height: 38px;
+      height: 36px;
       vertical-align: middle;
     }
 
@@ -302,16 +297,15 @@
       color: var(--text-muted);
       font-size: 0.72rem;
       font-weight: 700;
-      letter-spacing: 0.05em;
       text-align: center;
-      height: 34px;
+      height: 32px;
     }
 
     .matrix-table th.col-task,
     .matrix-table td.col-task {
-      width: 260px;
+      width: 240px;
       text-align: left;
-      padding: 0 0.65rem;
+      padding: 0 0.6rem;
       position: sticky;
       left: 0;
       z-index: 2;
@@ -333,7 +327,7 @@
     }
 
     .task-name-text {
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       font-weight: 500;
       color: var(--text-main);
       white-space: nowrap;
@@ -345,13 +339,11 @@
     .task-row-actions {
       display: inline-flex;
       gap: 2px;
-      opacity: 0.55;
+      opacity: 0.6;
       transition: opacity 120ms ease;
     }
 
-    .matrix-table tr:hover .task-row-actions {
-      opacity: 1;
-    }
+    .matrix-table tr:hover .task-row-actions { opacity: 1; }
 
     .icon-btn {
       border: none;
@@ -363,52 +355,44 @@
       font-size: 0.75rem;
     }
 
-    .icon-btn:hover {
-      background: var(--bg-hover);
-      color: var(--text-main);
-    }
+    .icon-btn:hover { background: var(--bg-hover); color: var(--text-main); }
 
     .cell-check-btn {
       width: 100%;
       height: 100%;
-      min-height: 36px;
+      min-height: 34px;
       border: none;
       background: transparent;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.05rem;
+      font-size: 1rem;
       font-weight: 800;
       transition: background-color 120ms ease, transform 100ms ease;
     }
 
-    .cell-check-btn:hover {
-      background-color: var(--bg-hover);
-    }
-
-    .cell-check-btn:active {
-      transform: scale(0.92);
-    }
+    .cell-check-btn:hover { background-color: var(--bg-hover); }
+    .cell-check-btn:active { transform: scale(0.9); }
 
     .matrix-summary-row td {
       background-color: var(--bg-subtle);
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       font-weight: 700;
       text-align: center;
       color: var(--text-muted);
-      height: 32px;
+      height: 30px;
     }
 
-    /* Inline Add Row & Forms */
+    /* Inputs & Buttons */
     .dash-input {
       width: 100%;
       background-color: var(--bg-subtle);
       border: 1px solid var(--border-strong);
       color: var(--text-main);
       border-radius: 9px;
-      padding: 0.5rem 0.75rem;
-      font-size: 0.88rem;
+      padding: 0.48rem 0.75rem;
+      font-size: 0.86rem;
       outline: none;
     }
 
@@ -418,11 +402,11 @@
     }
 
     .btn-primary {
-      padding: 0.52rem 1rem;
+      padding: 0.5rem 0.95rem;
       border-radius: 9px;
       border: none;
       font-weight: 700;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: #FFFFFF;
       background-color: var(--accent);
       cursor: pointer;
@@ -450,7 +434,7 @@
 
     [data-theme="dark"] .btn-sm.active-accent { color: #090D16; }
 
-    /* Split layout for Daily Checklist + Daily Chart */
+    /* One-off Daily Todos Tab */
     .split-grid {
       display: grid;
       grid-template-columns: 4fr 8fr;
@@ -547,7 +531,7 @@
       .tabs-bar { gap: 0.25rem; }
       .tab-btn { flex: 1; text-align: center; padding: 0.4rem 0.25rem; font-size: 0.74rem; }
       .matrix-table th.col-task,
-      .matrix-table td.col-task { width: 175px; }
+      .matrix-table td.col-task { width: 170px; }
     }
   </style>
 </head>
@@ -558,20 +542,20 @@
     <div class="container">
       <div class="header-top">
         <div class="brand">
-          <span class="brand-script">Monthly</span>
+          <span class="brand-script">Daily &amp; Monthly</span>
           <span class="brand-caps">TO-DO LIST</span>
         </div>
 
         <div class="header-controls">
           <div class="nav-pill-group">
             <button id="btn-prev-year" type="button" class="nav-arrow-btn" title="ปีก่อนหน้า">‹</button>
-            <span id="current-year-label" class="nav-label" style="min-width: 54px;">2026</span>
+            <span id="current-year-label" class="nav-label" style="min-width: 52px;">2026</span>
             <button id="btn-next-year" type="button" class="nav-arrow-btn" title="ปีถัดไป">›</button>
           </div>
 
           <div class="nav-pill-group">
             <button id="btn-prev-month" type="button" class="nav-arrow-btn" title="เดือนก่อนหน้า">‹</button>
-            <span id="current-month-label" class="nav-label" style="min-width: 108px;"></span>
+            <span id="current-month-label" class="nav-label" style="min-width: 106px;"></span>
             <button id="btn-next-month" type="button" class="nav-arrow-btn" title="เดือนถัดไป">›</button>
           </div>
 
@@ -583,8 +567,8 @@
       </div>
 
       <div class="tabs-bar">
-        <button type="button" class="tab-btn active" data-tab="matrix">ตารางรายเดือน &amp; กราฟ</button>
-        <button type="button" class="tab-btn" data-tab="daily">เช็กลิสต์รายวัน</button>
+        <button type="button" class="tab-btn active" data-tab="sheets">ตารางรายวัน &amp; รายเดือน + กราฟ</button>
+        <button type="button" class="tab-btn" data-tab="extra">งานเพิ่มเติมเฉพาะวัน</button>
         <button type="button" class="tab-btn" data-tab="history">ประวัติการทำงาน</button>
       </div>
     </div>
@@ -594,14 +578,14 @@
     <!-- KPI Row -->
     <section class="kpi-grid">
       <div class="dash-card">
-        <div class="kpi-label">เช็กลิสต์ประจำปี (ตาราง 12 เดือน)</div>
-        <div id="kpi-matrix-done" class="kpi-value" style="color: var(--success);">0</div>
-        <div id="kpi-matrix-sub" class="kpi-sub">จากทั้งหมด 0 ช่อง</div>
+        <div class="kpi-label">เช็กลิสต์รายวัน (เดือนนี้)</div>
+        <div id="kpi-daily-done" class="kpi-value" style="color: var(--accent);">0</div>
+        <div id="kpi-daily-sub" class="kpi-sub">วันนี้ทำแล้ว 0 งาน</div>
       </div>
       <div class="dash-card">
-        <div class="kpi-label">งานรายวันในเดือนนี้</div>
-        <div id="kpi-daily-done" class="kpi-value" style="color: var(--accent);">0 / 0</div>
-        <div id="kpi-daily-rate" class="kpi-sub">สำเร็จ 0%</div>
+        <div class="kpi-label">เช็กลิสต์รายเดือน (JAN–DEC)</div>
+        <div id="kpi-matrix-done" class="kpi-value" style="color: var(--success);">0</div>
+        <div id="kpi-matrix-sub" class="kpi-sub">จากทั้งหมด 0 ช่อง</div>
       </div>
       <div class="dash-card">
         <div class="kpi-label">วันที่ทำสำเร็จในเดือนนี้</div>
@@ -611,54 +595,47 @@
       <div class="dash-card">
         <div class="kpi-label">บันทึกประวัติทั้งหมด</div>
         <div id="kpi-history-count" class="kpi-value">0</div>
-        <div class="kpi-sub">เก็บอัตโนมัติในเครื่อง</div>
+        <div class="kpi-sub">เก็บอัตโนมัติในเบราว์เซอร์</div>
       </div>
     </section>
 
-    <!-- TAB 1: MONTHLY TO-DO MATRIX + DAILY PROGRESS CHART -->
-    <section id="tab-matrix" style="display: flex; flex-direction: column; gap: 1.35rem;">
-      <!-- Paper-Style 12-Month Matrix -->
+    <!-- TAB 1: DAILY MATRIX + DAILY CHART + MONTHLY MATRIX -->
+    <section id="tab-sheets" style="display: flex; flex-direction: column; gap: 1.35rem;">
+      <!-- 1. DAILY TO-DO LIST MATRIX (Days 1..31) -->
       <div class="sheet-card">
         <div class="sheet-header">
           <div class="sheet-title-wrap">
-            <span class="sheet-title-script">Monthly</span>
+            <span class="sheet-title-script">Daily</span>
             <span class="sheet-title-caps">TO-DO LIST</span>
-            <span id="matrix-year-badge" class="badge-pill" style="background: var(--accent-soft); color: var(--accent-text); font-size: 0.78rem;">ปี 2026</span>
+            <span id="daily-month-badge" class="badge-pill" style="background: var(--accent-soft); color: var(--accent-text); font-size: 0.78rem;"></span>
           </div>
 
-          <!-- Quick Add Task to Matrix -->
-          <form id="add-matrix-form" style="display: flex; gap: 0.45rem; flex: 1; max-width: 440px;">
-            <input id="matrix-task-input" type="text" required placeholder="+ พิมพ์เพิ่มรายการเช็กลิสต์ใหม่ในตาราง..." class="dash-input" />
-            <button id="btn-add-matrix" type="submit" class="btn-primary">เพิ่มรายการ</button>
+          <form id="add-daily-matrix-form" style="display: flex; gap: 0.45rem; flex: 1; max-width: 440px;">
+            <input id="daily-matrix-input" type="text" required placeholder="+ เพิ่มรายการเช็กลิสต์รายวันใหม่..." class="dash-input" />
+            <button id="btn-add-daily-matrix" type="submit" class="btn-primary">เพิ่มรายวัน</button>
           </form>
         </div>
 
         <p style="margin: 0 0 0.75rem; font-size: 0.78rem; color: var(--text-soft);">
-          คลิกในช่องเดือน (JAN – DEC) เพื่อติ๊กเครื่องหมาย ✓ สีประจำเดือน สามารถเพิ่ม-แก้ไข-ลบรายการด้านซ้ายได้ตามใจ
+          คลิกติ๊ก ✓ ในช่องวันที่ (1–31) เพื่อบันทึกสิ่งที่ทำในแต่ละวัน กราฟด้านล่างจะอัปเดตให้ทันที
         </p>
 
         <div class="matrix-scroll">
-          <table class="matrix-table" aria-label="ตาราง Monthly TO-DO LIST 12 เดือน">
-            <thead>
-              <tr>
-                <th class="col-task">TASK (รายการที่ต้องทำ)</th>
-                <th>JAN</th><th>FEB</th><th>MAR</th><th>APR</th><th>MAY</th><th>JUN</th>
-                <th>JUL</th><th>AUG</th><th>SEP</th><th>OCT</th><th>NOV</th><th>DEC</th>
-              </tr>
-            </thead>
-            <tbody id="matrix-tbody"></tbody>
-            <tfoot id="matrix-tfoot"></tfoot>
+          <table class="matrix-table daily-grid" aria-label="ตาราง Daily TO-DO LIST รายวัน">
+            <thead id="daily-matrix-thead"></thead>
+            <tbody id="daily-matrix-tbody"></tbody>
+            <tfoot id="daily-matrix-tfoot"></tfoot>
           </table>
         </div>
       </div>
 
-      <!-- Daily Chart for Selected Month -->
+      <!-- 2. DAILY PROGRESS CHART -->
       <div class="dash-card">
         <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.9rem;">
           <div>
             <h2 id="chart-title" style="margin: 0; font-size: 1.05rem;">กราฟแสดงสิ่งที่ทำไปแล้วในแต่ละวัน</h2>
-            <p style="margin: 0.15rem 0 0; font-size: 0.78rem; color: var(--text-soft);">
-              แสดงความคืบหน้ารายวันของเดือนที่เลือก (รวมทั้งงานรายวันและการติ๊กในเดือนนั้น) — คลิกที่แท่งกราฟเพื่อดูรายการของวันนั้น
+            <p id="chart-subtitle" style="margin: 0.15rem 0 0; font-size: 0.78rem; color: var(--text-soft);">
+              แสดงจำนวนสิ่งที่ทำสำเร็จในแต่ละวันของเดือนที่เลือก (รวมจากตารางรายวันและงานเพิ่มเติม)
             </p>
           </div>
           <div style="display: flex; gap: 0.4rem;">
@@ -669,17 +646,51 @@
         </div>
         <div id="daily-chart-container" class="chart-scroll"></div>
       </div>
+
+      <!-- 3. MONTHLY TO-DO LIST MATRIX (12 Months JAN-DEC) -->
+      <div class="sheet-card">
+        <div class="sheet-header">
+          <div class="sheet-title-wrap">
+            <span class="sheet-title-script">Monthly</span>
+            <span class="sheet-title-caps">TO-DO LIST</span>
+            <span id="matrix-year-badge" class="badge-pill" style="background: var(--success-soft); color: var(--success); font-size: 0.78rem;">ปี 2026</span>
+          </div>
+
+          <form id="add-matrix-form" style="display: flex; gap: 0.45rem; flex: 1; max-width: 440px;">
+            <input id="matrix-task-input" type="text" required placeholder="+ เพิ่มรายการเช็กลิสต์ประจำเดือนใหม่..." class="dash-input" />
+            <button id="btn-add-matrix" type="submit" class="btn-primary">เพิ่มรายเดือน</button>
+          </form>
+        </div>
+
+        <p style="margin: 0 0 0.75rem; font-size: 0.78rem; color: var(--text-soft);">
+          คลิกในช่องเดือน (JAN – DEC) เพื่อติ๊กเครื่องหมาย ✓ สีประจำเดือนสำหรับงานที่ทำเดือนละครั้ง
+        </p>
+
+        <div class="matrix-scroll">
+          <table class="matrix-table monthly-grid" aria-label="ตาราง Monthly TO-DO LIST 12 เดือน">
+            <thead>
+              <tr>
+                <th class="col-task">TASK (งานประจำเดือน)</th>
+                <th>JAN</th><th>FEB</th><th>MAR</th><th>APR</th><th>MAY</th><th>JUN</th>
+                <th>JUL</th><th>AUG</th><th>SEP</th><th>OCT</th><th>NOV</th><th>DEC</th>
+              </tr>
+            </thead>
+            <tbody id="matrix-tbody"></tbody>
+            <tfoot id="matrix-tfoot"></tfoot>
+          </table>
+        </div>
+      </div>
     </section>
 
-    <!-- TAB 2: DAILY CHECKLIST & ADD CUSTOM TODO -->
-    <section id="tab-daily" class="hidden">
+    <!-- TAB 2: EXTRA ONE-OFF DAILY TODOS -->
+    <section id="tab-extra" class="hidden">
       <div class="split-grid">
         <div class="dash-card">
-          <h2 style="margin: 0 0 0.85rem; font-size: 1rem;">➕ เพิ่ม TodoList รายวันตามใจ</h2>
+          <h2 style="margin: 0 0 0.85rem; font-size: 1rem;">➕ เพิ่มงานเฉพาะวันตามใจ</h2>
           <form id="add-todo-form" style="display: flex; flex-direction: column; gap: 0.75rem;">
             <div>
               <label for="todo-title" style="display: block; font-size: 0.75rem; font-weight: 600; margin-bottom: 0.25rem; color: var(--text-muted);">ชื่องาน / สิ่งที่ต้องทำ *</label>
-              <input id="todo-title" type="text" required placeholder="เช่น สรุปงาน, ออกกำลังกาย, จ่ายบิล..." class="dash-input" />
+              <input id="todo-title" type="text" required placeholder="เช่น นัดประชุม, ซื้อของเข้าบ้าน..." class="dash-input" />
             </div>
 
             <div class="two-col">
@@ -688,45 +699,26 @@
                 <input id="todo-date" type="date" required class="dash-input" />
               </div>
               <div>
-                <label for="todo-priority" style="display: block; font-size: 0.75rem; font-weight: 600; margin-bottom: 0.25rem; color: var(--text-muted);">ความสำคัญ</label>
-                <select id="todo-priority" class="dash-input">
-                  <option value="high">สูง</option>
-                  <option value="medium" selected>ปานกลาง</option>
-                  <option value="low">ต่ำ</option>
-                </select>
+                <label for="todo-category" style="display: block; font-size: 0.75rem; font-weight: 600; margin-bottom: 0.25rem; color: var(--text-muted);">หมวดหมู่</label>
+                <input id="todo-category" list="category-suggestions" value="ส่วนตัว" class="dash-input" />
+                <datalist id="category-suggestions">
+                  <option value="งาน"></option>
+                  <option value="ส่วนตัว"></option>
+                  <option value="สุขภาพ"></option>
+                  <option value="การเรียน"></option>
+                  <option value="การเงิน"></option>
+                </datalist>
               </div>
             </div>
 
-            <div>
-              <label for="todo-category" style="display: block; font-size: 0.75rem; font-weight: 600; margin-bottom: 0.25rem; color: var(--text-muted);">หมวดหมู่ (เลือกหรือพิมพ์เองได้)</label>
-              <input id="todo-category" list="category-suggestions" value="ส่วนตัว" class="dash-input" />
-              <datalist id="category-suggestions">
-                <option value="งาน"></option>
-                <option value="ส่วนตัว"></option>
-                <option value="สุขภาพ"></option>
-                <option value="การเรียน"></option>
-                <option value="การเงิน"></option>
-              </datalist>
-            </div>
-
-            <div style="padding: 0.7rem; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-subtle);">
-              <label style="display: flex; align-items: flex-start; gap: 0.5rem; cursor: pointer; font-size: 0.78rem;">
-                <input id="todo-repeat-month" type="checkbox" style="margin-top: 3px; accent-color: var(--accent);" />
-                <span>
-                  <strong style="display: block;">สร้างทุกวันตลอดเดือนนี้ (Habit)</strong>
-                  <span style="color: var(--text-soft);">เพิ่มรายการนี้ให้ทุกวันตั้งแต่วันที่ 1 ถึงสิ้นเดือน</span>
-                </span>
-              </label>
-            </div>
-
-            <button id="btn-submit-todo" type="submit" class="btn-primary">+ เพิ่มลง Checklist</button>
+            <button id="btn-submit-todo" type="submit" class="btn-primary">+ เพิ่มลงรายการ</button>
           </form>
         </div>
 
         <div class="dash-card">
           <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.85rem;">
             <div>
-              <h2 style="margin: 0; font-size: 1rem;">รายการ Checklist รายวัน</h2>
+              <h2 style="margin: 0; font-size: 1rem;">รายการงานเพิ่มเติม</h2>
               <p id="checklist-scope-label" style="margin: 0.15rem 0 0; font-size: 0.78rem; color: var(--text-soft);"></p>
             </div>
             <div style="display: flex; flex-wrap: wrap; gap: 0.45rem;">
@@ -736,18 +728,6 @@
               <input id="search-input" type="search" placeholder="ค้นหางาน..." class="dash-input" style="width: 165px; padding: 0.36rem 0.65rem; font-size: 0.8rem;" />
             </div>
           </div>
-
-          <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; padding-bottom: 0.8rem; margin-bottom: 0.8rem; border-bottom: 1px solid var(--border-color);">
-            <select id="filter-status" class="dash-input" style="width: auto; padding: 0.36rem 0.65rem; font-size: 0.8rem;">
-              <option value="all">สถานะ: ทั้งหมด</option>
-              <option value="pending">ยังไม่เสร็จ</option>
-              <option value="done">ทำเสร็จแล้ว</option>
-            </select>
-            <select id="filter-category" class="dash-input" style="width: auto; padding: 0.36rem 0.65rem; font-size: 0.8rem;">
-              <option value="all">หมวดหมู่: ทั้งหมด</option>
-            </select>
-          </div>
-
           <div id="todo-list-container" style="display: flex; flex-direction: column; gap: 0.55rem;"></div>
         </div>
       </div>
@@ -759,7 +739,7 @@
         <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 1rem;">
           <div>
             <h2 style="margin: 0; font-size: 1.05rem;">ประวัติการทำ Checklist และบันทึกกิจกรรม</h2>
-            <p style="margin: 0.15rem 0 0; font-size: 0.78rem; color: var(--text-soft);">เก็บประวัติการติ๊กทั้งในตาราง 12 เดือน และรายการรายวันอัตโนมัติในเบราว์เซอร์</p>
+            <p style="margin: 0.15rem 0 0; font-size: 0.78rem; color: var(--text-soft);">บันทึกทุกการติ๊ก ✓ ทั้งในตารางรายวัน ตาราง 12 เดือน และงานเพิ่มเติม</p>
           </div>
           <div style="display: flex; flex-wrap: wrap; gap: 0.45rem;">
             <button id="btn-export-json" type="button" class="btn-sm">⬇ ส่งออกประวัติ (JSON)</button>
@@ -772,7 +752,6 @@
             </button>
           </div>
         </div>
-
         <div id="history-list" style="display: flex; flex-direction: column; gap: 0.55rem;"></div>
       </div>
     </section>
@@ -792,7 +771,7 @@
           <label style="display: block; font-size: 0.75rem; font-weight: 600; margin-bottom: 0.25rem; color: var(--text-muted);">ชื่องาน</label>
           <input id="edit-title" type="text" required class="dash-input" />
         </div>
-        <div id="edit-daily-fields" class="two-col">
+        <div id="edit-extra-fields" class="two-col">
           <div>
             <label style="display: block; font-size: 0.75rem; font-weight: 600; margin-bottom: 0.25rem; color: var(--text-muted);">วันที่</label>
             <input id="edit-date" type="date" class="dash-input" />
@@ -812,14 +791,13 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = 'monthly_todo_matrix_dashboard_v2';
+      const STORAGE_KEY = 'daily_monthly_todo_dashboard_v3';
       const THAI_MONTHS = [
         'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
         'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
       ];
       const SHORT_EN_MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
-      // Colored pen checkmarks inspired by the reference photo (Teal, Coral, Mint, Amber, Pink, Sky...)
-      const MONTH_PEN_COLORS = [
+      const PEN_COLORS = [
         '#0EA5E9', '#EC4899', '#10B981', '#F97316', '#8B5CF6', '#06B6D4',
         '#E11D48', '#16A34A', '#D97706', '#2563EB', '#DB2777', '#059669'
       ];
@@ -828,8 +806,8 @@
       let viewYear = now.getFullYear();
       let viewMonth = now.getMonth();
       let selectedDateFilter = null;
-      let chartMode = 'bar'; // 'bar' | 'line' | 'monthly'
-      let activeTab = 'matrix';
+      let chartMode = 'bar';
+      let activeTab = 'sheets';
       let state = loadState();
 
       function pad(n) { return String(n).padStart(2, '0'); }
@@ -841,61 +819,64 @@
       function escapeHtml(str) {
         return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       }
+      function getDaysInMonth(y, mZero) { return new Date(y, mZero + 1, 0).getDate(); }
 
       function createSeedData() {
         const y = now.getFullYear();
         const m = now.getMonth();
         const todayDay = now.getDate();
 
-        const matrixTasks = [
-          { id: 'm1', title: 'เปลี่ยนไส้กรองอากาศ / ทำความสะอาดแอร์', checks: { [`${y}-0`]: true, [`${y}-3`]: true, [`${y}-6`]: true, [`${y}-9`]: true } },
-          { id: 'm2', title: 'จัดระเบียบตู้เก็บของ / เคลียร์ของไม่ใช้', checks: { [`${y}-0`]: true, [`${y}-1`]: true, [`${y}-2`]: true, [`${y}-4`]: true } },
-          { id: 'm3', title: 'อ่านหนังสือให้จบอย่างน้อย 1 เล่ม', checks: { [`${y}-0`]: true, [`${y}-1`]: true, [`${y}-2`]: true, [`${y}-3`]: true, [`${y}-4`]: true, [`${y}-5`]: true } },
-          { id: 'm4', title: 'ทบทวนงบประมาณและรายรับ-รายจ่าย', checks: { [`${y}-0`]: true, [`${y}-1`]: true, [`${y}-2`]: true, [`${y}-3`]: true, [`${y}-4`]: true, [`${y}-5`]: true, [`${y}-6`]: true } },
-          { id: 'm5', title: 'จัดระเบียบรูปภาพในมือถือ', checks: { [`${y}-0`]: true, [`${y}-2`]: true, [`${y}-4`]: true, [`${y}-6`]: true } },
-          { id: 'm6', title: 'สำรองข้อมูลคอมพิวเตอร์ (Backup)', checks: { [`${y}-0`]: true, [`${y}-1`]: true, [`${y}-3`]: true, [`${y}-5`]: true } },
-          { id: 'm7', title: 'ตรวจเช็กสุขภาพ / ดูแลสัตว์เลี้ยง', checks: { [`${y}-0`]: true, [`${y}-1`]: true, [`${y}-2`]: true, [`${y}-3`]: true, [`${y}-4`]: true } },
-          { id: 'm8', title: 'เคลียร์อีเมลและไฟล์งานค้าง', checks: { [`${y}-0`]: true, [`${y}-1`]: true, [`${y}-2`]: true, [`${y}-4`]: true } },
-          { id: 'm9', title: 'อัปเดตตารางสรุปภาษี / เอกสารสำคัญ', checks: { [`${y}-0`]: true, [`${y}-2`]: true, [`${y}-5`]: true } },
+        const dailyMatrixTasks = [
+          { id: 'dm1', title: 'ทบทวนแผนงานประจำวัน', checks: {} },
+          { id: 'dm2', title: 'ดื่มน้ำให้ครบ 2 ลิตร', checks: {} },
+          { id: 'dm3', title: 'ออกกำลังกายอย่างน้อย 20 นาที', checks: {} },
+          { id: 'dm4', title: 'อ่านหนังสือ / พัฒนาทักษะ 30 นาที', checks: {} },
+          { id: 'dm5', title: 'บันทึกรายรับ-รายจ่ายประจำวัน', checks: {} },
+          { id: 'dm6', title: 'เคลียร์อีเมลและจัดโต๊ะทำงาน', checks: {} },
         ];
 
-        const dailyTodos = [];
         const history = [];
-        const templates = [
-          { title: 'ทบทวนแผนงานประจำวัน', category: 'งาน', priority: 'high' },
-          { title: 'ออกกำลังกาย 20 นาที', category: 'สุขภาพ', priority: 'medium' },
-          { title: 'อ่านหนังสือ 30 นาที', category: 'การเรียน', priority: 'medium' },
-        ];
-
-        const maxSeedDay = Math.min(todayDay, 12);
-        for (let d = 1; d <= maxSeedDay; d++) {
+        const maxDay = Math.min(todayDay, 12);
+        for (let d = 1; d <= maxDay; d++) {
           const iso = toISODate(y, m, d);
-          templates.forEach((tpl, idx) => {
-            const done = d < todayDay ? ((d + idx) % 4 !== 0) : (idx === 0);
-            const id = `d-${iso}-${idx}`;
-            dailyTodos.push({
-              id,
-              title: tpl.title,
-              date: iso,
-              category: tpl.category,
-              priority: tpl.priority,
-              completed: done,
-              createdAt: `${iso}T08:00:00.000Z`,
-              completedAt: done ? `${iso}T18:00:00.000Z` : null,
-            });
-            if (done && d >= Math.max(1, maxSeedDay - 3)) {
-              history.push({
-                id: `h-${id}`,
-                action: 'completed',
-                title: tpl.title,
-                date: iso,
-                timestamp: `${iso}T18:00:00.000Z`,
-              });
+          dailyMatrixTasks.forEach((task, idx) => {
+            const done = d < todayDay ? ((d + idx) % 3 !== 0) : (idx < 2);
+            if (done) {
+              task.checks[iso] = true;
+              if (d >= Math.max(1, maxDay - 2)) {
+                history.push({
+                  id: `h-dm-${task.id}-${iso}`,
+                  action: 'completed',
+                  title: `${task.title} (รายวัน)`,
+                  date: iso,
+                  timestamp: `${iso}T18:${pad(10 + idx * 5)}:00.000Z`,
+                });
+              }
             }
           });
         }
 
-        return { theme: 'light', matrixTasks, dailyTodos, history: history.reverse() };
+        const matrixTasks = [
+          { id: 'm1', title: 'เปลี่ยนไส้กรองอากาศ / ล้างแอร์', checks: { [`${y}-0`]: true, [`${y}-3`]: true, [`${y}-6`]: true, [`${y}-9`]: true } },
+          { id: 'm2', title: 'จัดระเบียบตู้เก็บของ / เคลียร์ของไม่ใช้', checks: { [`${y}-0`]: true, [`${y}-1`]: true, [`${y}-2`]: true, [`${y}-4`]: true } },
+          { id: 'm3', title: 'อ่านหนังสือให้จบอย่างน้อย 1 เล่ม', checks: { [`${y}-0`]: true, [`${y}-1`]: true, [`${y}-2`]: true, [`${y}-3`]: true, [`${y}-4`]: true, [`${y}-5`]: true } },
+          { id: 'm4', title: 'สรุปงบประมาณและเงินออมประจำเดือน', checks: { [`${y}-0`]: true, [`${y}-1`]: true, [`${y}-2`]: true, [`${y}-3`]: true, [`${y}-4`]: true, [`${y}-5`]: true, [`${y}-6`]: true } },
+          { id: 'm5', title: 'จัดระเบียบรูปภาพและไฟล์ในมือถือ', checks: { [`${y}-0`]: true, [`${y}-2`]: true, [`${y}-4`]: true, [`${y}-6`]: true } },
+          { id: 'm6', title: 'สำรองข้อมูลคอมพิวเตอร์ (Backup)', checks: { [`${y}-0`]: true, [`${y}-1`]: true, [`${y}-3`]: true, [`${y}-5`]: true } },
+        ];
+
+        const extraTodos = [
+          {
+            id: 'ex-1',
+            title: 'ส่งสรุปรายงานประจำสัปดาห์',
+            date: toISODate(y, m, todayDay),
+            category: 'งาน',
+            completed: false,
+            createdAt: new Date().toISOString(),
+          },
+        ];
+
+        return { theme: 'light', dailyMatrixTasks, matrixTasks, extraTodos, history: history.reverse() };
       }
 
       function loadState() {
@@ -903,17 +884,18 @@
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
             const parsed = JSON.parse(raw);
-            if (parsed && Array.isArray(parsed.matrixTasks) && Array.isArray(parsed.dailyTodos)) {
+            if (parsed && Array.isArray(parsed.dailyMatrixTasks) && Array.isArray(parsed.matrixTasks)) {
               return {
                 theme: parsed.theme === 'dark' ? 'dark' : 'light',
+                dailyMatrixTasks: parsed.dailyMatrixTasks,
                 matrixTasks: parsed.matrixTasks,
-                dailyTodos: parsed.dailyTodos,
+                extraTodos: Array.isArray(parsed.extraTodos) ? parsed.extraTodos : [],
                 history: Array.isArray(parsed.history) ? parsed.history : [],
               };
             }
           }
         } catch (e) {
-          console.warn('Storage read fallback', e);
+          console.warn('Storage fallback', e);
         }
         const seeded = createSeedData();
         saveState(seeded);
@@ -945,16 +927,46 @@
         if (state.history.length > 350) state.history = state.history.slice(0, 350);
       }
 
-      function getMonthDailyTodos() {
-        const prefix = `${viewYear}-${pad(viewMonth + 1)}-`;
-        return state.dailyTodos.filter((t) => t.date.startsWith(prefix));
+      function getDayCompletedCount(iso) {
+        let count = 0;
+        state.dailyMatrixTasks.forEach((t) => {
+          if (t.checks && t.checks[iso]) count++;
+        });
+        state.extraTodos.forEach((t) => {
+          if (t.date === iso && t.completed) count++;
+        });
+        return count;
       }
 
-      function getDaysInMonth(y, mZero) {
-        return new Date(y, mZero + 1, 0).getDate();
+      function getDayTotalCount(iso) {
+        let total = state.dailyMatrixTasks.length;
+        state.extraTodos.forEach((t) => {
+          if (t.date === iso) total++;
+        });
+        return total;
       }
 
       function renderKPIs() {
+        const days = getDaysInMonth(viewYear, viewMonth);
+        let monthDailyDone = 0;
+        let activeDays = 0;
+        let bestDay = null;
+        let bestCount = 0;
+
+        for (let d = 1; d <= days; d++) {
+          const iso = toISODate(viewYear, viewMonth, d);
+          const cnt = getDayCompletedCount(iso);
+          monthDailyDone += cnt;
+          if (cnt > 0) activeDays++;
+          if (cnt > bestCount) { bestCount = cnt; bestDay = d; }
+        }
+
+        const todayIso = toISODate(now.getFullYear(), now.getMonth(), now.getDate());
+        const todayDone = getDayCompletedCount(todayIso);
+
+        document.getElementById('kpi-daily-done').textContent = monthDailyDone;
+        document.getElementById('kpi-daily-sub').textContent = `วันนี้ทำแล้ว ${todayDone} งาน`;
+
         let matrixDone = 0;
         const matrixTotal = state.matrixTasks.length * 12;
         state.matrixTasks.forEach((task) => {
@@ -965,29 +977,107 @@
         document.getElementById('kpi-matrix-done').textContent = matrixDone;
         document.getElementById('kpi-matrix-sub').textContent = `จากทั้งหมด ${matrixTotal} ช่อง (ปี ${viewYear})`;
 
-        const monthTodos = getMonthDailyTodos();
-        const total = monthTodos.length;
-        const done = monthTodos.filter((t) => t.completed).length;
-        const pct = total === 0 ? 0 : Math.round((done / total) * 100);
-        document.getElementById('kpi-daily-done').textContent = `${done} / ${total}`;
-        document.getElementById('kpi-daily-rate').textContent = `สำเร็จ ${pct}% ในเดือน${THAI_MONTHS[viewMonth]}`;
-
-        const days = getDaysInMonth(viewYear, viewMonth);
-        let activeDays = 0;
-        let bestDay = null;
-        let bestCount = 0;
-        for (let d = 1; d <= days; d++) {
-          const iso = toISODate(viewYear, viewMonth, d);
-          const count = monthTodos.filter((t) => t.date === iso && t.completed).length;
-          if (count > 0) activeDays++;
-          if (count > bestCount) { bestCount = count; bestDay = d; }
-        }
         document.getElementById('kpi-active-days').textContent = `${activeDays} วัน`;
         document.getElementById('kpi-best-day').textContent = bestDay ? `มากสุด: วันที่ ${bestDay} (${bestCount} งาน)` : 'ยังไม่มีรายการสำเร็จ';
         document.getElementById('kpi-history-count').textContent = state.history.length;
       }
 
-      function renderMatrix() {
+      function renderDailyMatrix() {
+        const days = getDaysInMonth(viewYear, viewMonth);
+        const thead = document.getElementById('daily-matrix-thead');
+        const tbody = document.getElementById('daily-matrix-tbody');
+        const tfoot = document.getElementById('daily-matrix-tfoot');
+        document.getElementById('daily-month-badge').textContent = `${THAI_MONTHS[viewMonth]} ${viewYear}`;
+
+        const todayIso = toISODate(now.getFullYear(), now.getMonth(), now.getDate());
+
+        let headCols = `<th class="col-task">TASK (งานประจำวัน)</th>`;
+        for (let d = 1; d <= days; d++) {
+          const iso = toISODate(viewYear, viewMonth, d);
+          const isToday = iso === todayIso;
+          headCols += `<th style="${isToday ? 'background: var(--accent); color: #fff;' : ''}">${d}</th>`;
+        }
+        thead.innerHTML = `<tr>${headCols}</tr>`;
+
+        if (state.dailyMatrixTasks.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="${days + 1}" style="text-align: center; padding: 1.5rem; color: var(--text-soft);">ยังไม่มีรายการรายวัน เพิ่มรายการใหม่ด้านบนได้เลย</td></tr>`;
+          tfoot.innerHTML = '';
+          return;
+        }
+
+        tbody.innerHTML = state.dailyMatrixTasks.map((task, rowIdx) => {
+          const rowColor = PEN_COLORS[rowIdx % PEN_COLORS.length];
+          let cells = '';
+          for (let d = 1; d <= days; d++) {
+            const iso = toISODate(viewYear, viewMonth, d);
+            const checked = Boolean(task.checks && task.checks[iso]);
+            const isToday = iso === todayIso;
+            cells += `
+              <td style="${isToday ? 'background-color: var(--accent-soft);' : ''}">
+                <button type="button" class="cell-check-btn" data-dm-id="${task.id}" data-iso="${iso}"
+                  aria-label="${escapeHtml(task.title)} วันที่ ${d}" style="color: ${rowColor};">
+                  ${checked ? '✓' : ''}
+                </button>
+              </td>
+            `;
+          }
+          return `
+            <tr>
+              <td class="col-task">
+                <div class="task-row-inner">
+                  <span class="task-name-text" title="${escapeHtml(task.title)}">${escapeHtml(task.title)}</span>
+                  <span class="task-row-actions">
+                    <button type="button" class="icon-btn" data-edit-dm="${task.id}" title="แก้ไข">✏️</button>
+                    <button type="button" class="icon-btn" data-del-dm="${task.id}" title="ลบ" style="color: var(--danger);">🗑</button>
+                  </span>
+                </div>
+              </td>
+              ${cells}
+            </tr>
+          `;
+        }).join('');
+
+        let sumCols = `<td class="col-task">รวมทำสำเร็จ / วัน</td>`;
+        for (let d = 1; d <= days; d++) {
+          const iso = toISODate(viewYear, viewMonth, d);
+          const cnt = state.dailyMatrixTasks.filter((t) => t.checks && t.checks[iso]).length;
+          sumCols += `<td>${cnt}</td>`;
+        }
+        tfoot.innerHTML = `<tr class="matrix-summary-row">${sumCols}</tr>`;
+
+        tbody.querySelectorAll('[data-dm-id]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-dm-id');
+            const iso = btn.getAttribute('data-iso');
+            const task = state.dailyMatrixTasks.find((t) => t.id === id);
+            if (!task) return;
+            if (!task.checks) task.checks = {};
+            task.checks[iso] = !task.checks[iso];
+            logHistory(task.checks[iso] ? 'completed' : 'unchecked', `${task.title} (รายวัน)`, iso);
+            saveState();
+            renderAll();
+          });
+        });
+
+        tbody.querySelectorAll('[data-edit-dm]').forEach((btn) => {
+          btn.addEventListener('click', () => openEditModal('daily-matrix', btn.getAttribute('data-edit-dm')));
+        });
+
+        tbody.querySelectorAll('[data-del-dm]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-del-dm');
+            const idx = state.dailyMatrixTasks.findIndex((t) => t.id === id);
+            if (idx === -1) return;
+            const removed = state.dailyMatrixTasks[idx];
+            state.dailyMatrixTasks.splice(idx, 1);
+            logHistory('deleted', `${removed.title} (รายวัน)`, toISODate(viewYear, viewMonth, 1));
+            saveState();
+            renderAll();
+          });
+        });
+      }
+
+      function renderMonthlyMatrix() {
         const tbody = document.getElementById('matrix-tbody');
         const tfoot = document.getElementById('matrix-tfoot');
         document.getElementById('matrix-year-badge').textContent = `ปี ${viewYear}`;
@@ -1003,19 +1093,17 @@
           for (let m = 0; m < 12; m++) {
             const key = `${viewYear}-${m}`;
             const checked = Boolean(task.checks && task.checks[key]);
-            const penColor = MONTH_PEN_COLORS[m];
+            const penColor = PEN_COLORS[m];
             const isActiveMonth = m === viewMonth;
             cells += `
               <td style="${isActiveMonth ? 'background-color: var(--accent-soft);' : ''}">
                 <button type="button" class="cell-check-btn" data-matrix-id="${task.id}" data-month="${m}"
-                  aria-label="${escapeHtml(task.title)} เดือน ${SHORT_EN_MONTHS[m]}"
-                  style="color: ${penColor};">
+                  aria-label="${escapeHtml(task.title)} เดือน ${SHORT_EN_MONTHS[m]}" style="color: ${penColor};">
                   ${checked ? '✓' : ''}
                 </button>
               </td>
             `;
           }
-
           return `
             <tr>
               <td class="col-task">
@@ -1032,7 +1120,6 @@
           `;
         }).join('');
 
-        // Summary Row
         let summaryCells = '';
         for (let m = 0; m < 12; m++) {
           const key = `${viewYear}-${m}`;
@@ -1045,7 +1132,14 @@
           btn.addEventListener('click', () => {
             const id = btn.getAttribute('data-matrix-id');
             const m = Number(btn.getAttribute('data-month'));
-            toggleMatrixCell(id, m);
+            const task = state.matrixTasks.find((t) => t.id === id);
+            if (!task) return;
+            if (!task.checks) task.checks = {};
+            const key = `${viewYear}-${m}`;
+            task.checks[key] = !task.checks[key];
+            logHistory(task.checks[key] ? 'completed' : 'unchecked', `${task.title} (${SHORT_EN_MONTHS[m]} ${viewYear})`, toISODate(viewYear, m, 1));
+            saveState();
+            renderAll();
           });
         });
 
@@ -1054,75 +1148,49 @@
         });
 
         tbody.querySelectorAll('[data-del-matrix]').forEach((btn) => {
-          btn.addEventListener('click', () => deleteMatrixTask(btn.getAttribute('data-del-matrix')));
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-del-matrix');
+            const idx = state.matrixTasks.findIndex((t) => t.id === id);
+            if (idx === -1) return;
+            const removed = state.matrixTasks[idx];
+            state.matrixTasks.splice(idx, 1);
+            logHistory('deleted', `${removed.title} (รายเดือน)`, toISODate(viewYear, viewMonth, 1));
+            saveState();
+            renderAll();
+          });
         });
-      }
-
-      function toggleMatrixCell(taskId, monthIdx) {
-        const task = state.matrixTasks.find((t) => t.id === taskId);
-        if (!task) return;
-        if (!task.checks) task.checks = {};
-        const key = `${viewYear}-${monthIdx}`;
-        task.checks[key] = !task.checks[key];
-        logHistory(
-          task.checks[key] ? 'completed' : 'unchecked',
-          `${task.title} (${SHORT_EN_MONTHS[monthIdx]} ${viewYear})`,
-          toISODate(viewYear, monthIdx, 1)
-        );
-        saveState();
-        renderAll();
-      }
-
-      function deleteMatrixTask(taskId) {
-        const idx = state.matrixTasks.findIndex((t) => t.id === taskId);
-        if (idx === -1) return;
-        const removed = state.matrixTasks[idx];
-        state.matrixTasks.splice(idx, 1);
-        logHistory('deleted', `${removed.title} (ตาราง 12 เดือน)`, toISODate(viewYear, viewMonth, 1));
-        saveState();
-        renderAll();
       }
 
       function renderChart() {
         const container = document.getElementById('daily-chart-container');
         const titleEl = document.getElementById('chart-title');
+        const subtitleEl = document.getElementById('chart-subtitle');
 
         if (chartMode === 'monthly') {
           titleEl.textContent = `กราฟสรุปเช็กลิสต์ที่ทำสำเร็จในแต่ละเดือน (ปี ${viewYear})`;
-          const svgW = 720;
-          const svgH = 225;
-          const padL = 36;
-          const padR = 16;
-          const padT = 18;
-          const padB = 34;
-          const plotW = svgW - padL - padR;
-          const plotH = svgH - padT - padB;
-          const stepX = plotW / 12;
+          subtitleEl.textContent = 'สรุปจำนวนรายการจากตาราง Monthly TO-DO LIST ในแต่ละเดือน (JAN–DEC)';
+          const svgW = 720, svgH = 220, padL = 36, padR = 16, padT = 18, padB = 34;
+          const plotW = svgW - padL - padR, plotH = svgH - padT - padB, stepX = plotW / 12;
           const maxVal = Math.max(3, state.matrixTasks.length);
           const ticks = Math.min(4, maxVal);
 
-          let svg = `<svg viewBox="0 0 ${svgW} ${svgH}" style="width: 100%; min-width: 600px; height: auto; display: block;" role="img" aria-label="กราฟสรุปเช็กลิสต์รายเดือน 12 เดือน">`;
+          let svg = `<svg viewBox="0 0 ${svgW} ${svgH}" style="width: 100%; min-width: 600px; height: auto; display: block;" role="img">`;
           for (let i = 0; i <= ticks; i++) {
             const yPos = padT + (plotH * i) / ticks;
             const val = Math.round(maxVal - (maxVal * i) / ticks);
             svg += `<line x1="${padL}" y1="${yPos}" x2="${svgW - padR}" y2="${yPos}" stroke="var(--chart-grid)" stroke-dasharray="3 3" />`;
             svg += `<text x="${padL - 8}" y="${yPos + 4}" text-anchor="end" fill="var(--text-soft)" font-size="11">${val}</text>`;
           }
-
           for (let m = 0; m < 12; m++) {
             const key = `${viewYear}-${m}`;
             const count = state.matrixTasks.filter((t) => t.checks && t.checks[key]).length;
-            const cx = padL + m * stepX + stepX / 2;
-            const barW = 28;
-            const h = (count / maxVal) * plotH;
-            svg += `<g class="bar-group" data-month-bar="${m}" data-count="${count}">`;
+            const cx = padL + m * stepX + stepX / 2, barW = 28, h = (count / maxVal) * plotH;
             svg += `<rect x="${cx - barW / 2}" y="${padT}" width="${barW}" height="${plotH}" rx="6" fill="var(--chart-bar-bg)" opacity="0.45" />`;
             if (count > 0) {
-              svg += `<rect class="bar-fill" x="${cx - barW / 2}" y="${padT + plotH - h}" width="${barW}" height="${h}" rx="6" fill="${MONTH_PEN_COLORS[m]}" />`;
+              svg += `<rect class="bar-fill" x="${cx - barW / 2}" y="${padT + plotH - h}" width="${barW}" height="${h}" rx="6" fill="${PEN_COLORS[m]}" />`;
               svg += `<text x="${cx}" y="${padT + plotH - h - 5}" text-anchor="middle" fill="var(--text-main)" font-size="11" font-weight="700">${count}</text>`;
             }
             svg += `<text x="${cx}" y="${svgH - 10}" text-anchor="middle" fill="var(--text-soft)" font-size="11" font-weight="600">${SHORT_EN_MONTHS[m]}</text>`;
-            svg += `</g>`;
           }
           svg += `</svg>`;
           container.innerHTML = svg;
@@ -1130,17 +1198,17 @@
         }
 
         titleEl.textContent = `กราฟแสดงสิ่งที่ทำไปแล้วในแต่ละวัน — ${THAI_MONTHS[viewMonth]} ${viewYear}`;
+        subtitleEl.textContent = 'แสดงจำนวนสิ่งที่ทำสำเร็จในแต่ละวันของเดือนที่เลือก (รวมจากตารางรายวันและงานเพิ่มเติม)';
+
         const days = getDaysInMonth(viewYear, viewMonth);
-        const monthTodos = getMonthDailyTodos();
         const dailyStats = [];
         let maxVal = 3;
         let runningTotal = 0;
 
         for (let d = 1; d <= days; d++) {
           const iso = toISODate(viewYear, viewMonth, d);
-          const dayItems = monthTodos.filter((t) => t.date === iso);
-          const completed = dayItems.filter((t) => t.completed).length;
-          const total = dayItems.length;
+          const completed = getDayCompletedCount(iso);
+          const total = getDayTotalCount(iso);
           runningTotal += completed;
           dailyStats.push({ day: d, iso, completed, total, cumulative: runningTotal });
           if (chartMode === 'bar') {
@@ -1150,19 +1218,11 @@
           }
         }
 
-        const svgW = Math.max(680, days * 24 + 58);
-        const svgH = 225;
-        const padL = 36;
-        const padR = 16;
-        const padT = 18;
-        const padB = 34;
-        const plotW = svgW - padL - padR;
-        const plotH = svgH - padT - padB;
-        const stepX = plotW / days;
+        const svgW = Math.max(680, days * 24 + 58), svgH = 225, padL = 36, padR = 16, padT = 18, padB = 34;
+        const plotW = svgW - padL - padR, plotH = svgH - padT - padB, stepX = plotW / days;
         const ticks = Math.min(4, maxVal);
 
-        let svg = `<svg viewBox="0 0 ${svgW} ${svgH}" style="width: 100%; min-width: 640px; height: auto; display: block;" role="img" aria-label="กราฟแสดงสิ่งที่ทำไปแล้วในแต่ละวันสำหรับรายเดือน">`;
-
+        let svg = `<svg viewBox="0 0 ${svgW} ${svgH}" style="width: 100%; min-width: 640px; height: auto; display: block;" role="img">`;
         for (let i = 0; i <= ticks; i++) {
           const yPos = padT + (plotH * i) / ticks;
           const val = Math.round(maxVal - (maxVal * i) / ticks);
@@ -1176,20 +1236,16 @@
             const cx = padL + idx * stepX + stepX / 2;
             const totalH = (st.total / maxVal) * plotH;
             const doneH = (st.completed / maxVal) * plotH;
-            const isSelected = selectedDateFilter === st.iso;
-
             svg += `<g class="bar-group" data-iso="${st.iso}" data-done="${st.completed}" data-total="${st.total}">`;
-            if (st.total > 0) {
-              svg += `<rect x="${cx - barW / 2}" y="${padT + plotH - totalH}" width="${barW}" height="${totalH}" rx="4" fill="var(--chart-bar-bg)" />`;
-            }
+            if (st.total > 0) svg += `<rect x="${cx - barW / 2}" y="${padT + plotH - totalH}" width="${barW}" height="${totalH}" rx="4" fill="var(--chart-bar-bg)" />`;
             if (st.completed > 0) {
-              svg += `<rect class="bar-fill" x="${cx - barW / 2}" y="${padT + plotH - doneH}" width="${barW}" height="${doneH}" rx="4" fill="${isSelected ? 'var(--warning)' : 'var(--accent)'}" />`;
+              svg += `<rect class="bar-fill" x="${cx - barW / 2}" y="${padT + plotH - doneH}" width="${barW}" height="${doneH}" rx="4" fill="var(--accent)" />`;
               svg += `<text x="${cx}" y="${padT + plotH - doneH - 5}" text-anchor="middle" fill="var(--text-main)" font-size="10.5" font-weight="700">${st.completed}</text>`;
             } else {
               svg += `<rect x="${cx - barW / 2}" y="${padT + plotH - 3}" width="${barW}" height="3" rx="1.5" fill="var(--chart-bar-bg)" />`;
             }
             if (st.day === 1 || st.day % 2 === 1 || st.day === days) {
-              svg += `<text x="${cx}" y="${svgH - 10}" text-anchor="middle" fill="${isSelected ? 'var(--accent)' : 'var(--text-soft)'}" font-size="11" font-weight="${isSelected ? '700' : '500'}">${st.day}</text>`;
+              svg += `<text x="${cx}" y="${svgH - 10}" text-anchor="middle" fill="var(--text-soft)" font-size="11">${st.day}</text>`;
             }
             svg += `<rect x="${padL + idx * stepX}" y="${padT}" width="${stepX}" height="${plotH + 22}" fill="transparent" />`;
             svg += `</g>`;
@@ -1216,7 +1272,6 @@
             });
           }
         }
-
         svg += `</svg>`;
         container.innerHTML = svg;
 
@@ -1242,60 +1297,38 @@
             tooltip.style.top = `${ev.clientY - 46}px`;
           });
           el.addEventListener('mouseleave', () => { tooltip.style.display = 'none'; });
-          el.addEventListener('click', () => {
-            const iso = el.getAttribute('data-iso');
-            if (!iso) return;
-            selectedDateFilter = iso;
-            document.getElementById('todo-date').value = iso;
-            switchTab('daily');
-          });
         });
       }
 
-      function renderDailyList() {
-        const select = document.getElementById('filter-category');
-        const current = select.value;
-        const categories = Array.from(new Set(state.dailyTodos.map((t) => t.category).filter(Boolean)));
-        select.innerHTML = `<option value="all">หมวดหมู่: ทั้งหมด</option>` +
-          categories.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
-        if (categories.includes(current)) select.value = current;
-
+      function renderExtraTodos() {
         const container = document.getElementById('todo-list-container');
-        const statusFilter = document.getElementById('filter-status').value;
-        const catFilter = select.value;
         const query = document.getElementById('search-input').value.trim().toLowerCase();
+        const prefix = `${viewYear}-${pad(viewMonth + 1)}-`;
 
         const clearDateBtn = document.getElementById('btn-clear-date-filter');
         const scopeLabel = document.getElementById('checklist-scope-label');
         if (selectedDateFilter) {
           clearDateBtn.classList.remove('hidden');
-          scopeLabel.textContent = `กำลังกรองเฉพาะวันที่: ${formatThaiDate(selectedDateFilter)}`;
+          scopeLabel.textContent = `กำลังกรองวันที่: ${formatThaiDate(selectedDateFilter)}`;
         } else {
           clearDateBtn.classList.add('hidden');
-          scopeLabel.textContent = `แสดงรายการทั้งหมดในเดือน ${THAI_MONTHS[viewMonth]} ${viewYear}`;
+          scopeLabel.textContent = `แสดงงานเพิ่มเติมในเดือน ${THAI_MONTHS[viewMonth]} ${viewYear}`;
         }
 
-        let items = getMonthDailyTodos();
+        let items = state.extraTodos.filter((t) => t.date.startsWith(prefix));
         if (selectedDateFilter) items = items.filter((t) => t.date === selectedDateFilter);
-        if (statusFilter === 'done') items = items.filter((t) => t.completed);
-        if (statusFilter === 'pending') items = items.filter((t) => !t.completed);
-        if (catFilter !== 'all') items = items.filter((t) => t.category === catFilter);
         if (query) items = items.filter((t) => t.title.toLowerCase().includes(query) || t.category.toLowerCase().includes(query));
-
-        items.sort((a, b) => {
-          if (a.completed !== b.completed) return a.completed ? 1 : -1;
-          return a.date.localeCompare(b.date);
-        });
+        items.sort((a, b) => (a.completed !== b.completed ? (a.completed ? 1 : -1) : a.date.localeCompare(b.date)));
 
         if (items.length === 0) {
-          container.innerHTML = `<div style="text-align: center; padding: 2rem; border-radius: 12px; border: 1px dashed var(--border-strong); color: var(--text-soft);">ไม่พบรายการ Todo ในเงื่อนไขที่เลือก</div>`;
+          container.innerHTML = `<div style="text-align: center; padding: 2rem; border-radius: 12px; border: 1px dashed var(--border-strong); color: var(--text-soft);">ยังไม่มีงานเพิ่มเติมในเงื่อนไขที่เลือก</div>`;
           return;
         }
 
         container.innerHTML = items.map((item) => `
           <div class="todo-item">
             <div style="display: flex; align-items: flex-start; gap: 0.75rem; min-width: 0; flex: 1;">
-              <button type="button" class="checkbox-custom ${item.completed ? 'checked' : ''}" data-toggle-daily="${item.id}">
+              <button type="button" class="checkbox-custom ${item.completed ? 'checked' : ''}" data-toggle-extra="${item.id}">
                 ${item.completed ? '✓' : ''}
               </button>
               <div style="min-width: 0; flex: 1;">
@@ -1309,35 +1342,32 @@
               </div>
             </div>
             <div style="display: flex; gap: 0.25rem; flex-shrink: 0;">
-              <button type="button" class="icon-btn" data-edit-daily="${item.id}" title="แก้ไข">✏️</button>
-              <button type="button" class="icon-btn" data-del-daily="${item.id}" title="ลบ" style="color: var(--danger);">🗑</button>
+              <button type="button" class="icon-btn" data-edit-extra="${item.id}" title="แก้ไข">✏️</button>
+              <button type="button" class="icon-btn" data-del-extra="${item.id}" title="ลบ" style="color: var(--danger);">🗑</button>
             </div>
           </div>
         `).join('');
 
-        container.querySelectorAll('[data-toggle-daily]').forEach((btn) => {
+        container.querySelectorAll('[data-toggle-extra]').forEach((btn) => {
           btn.addEventListener('click', () => {
-            const item = state.dailyTodos.find((t) => t.id === btn.getAttribute('data-toggle-daily'));
+            const item = state.extraTodos.find((t) => t.id === btn.getAttribute('data-toggle-extra'));
             if (!item) return;
             item.completed = !item.completed;
-            item.completedAt = item.completed ? new Date().toISOString() : null;
             logHistory(item.completed ? 'completed' : 'unchecked', item.title, item.date);
             saveState();
             renderAll();
           });
         });
-
-        container.querySelectorAll('[data-edit-daily]').forEach((btn) => {
-          btn.addEventListener('click', () => openEditModal('daily', btn.getAttribute('data-edit-daily')));
+        container.querySelectorAll('[data-edit-extra]').forEach((btn) => {
+          btn.addEventListener('click', () => openEditModal('extra', btn.getAttribute('data-edit-extra')));
         });
-
-        container.querySelectorAll('[data-del-daily]').forEach((btn) => {
+        container.querySelectorAll('[data-del-extra]').forEach((btn) => {
           btn.addEventListener('click', () => {
-            const id = btn.getAttribute('data-del-daily');
-            const idx = state.dailyTodos.findIndex((t) => t.id === id);
+            const id = btn.getAttribute('data-del-extra');
+            const idx = state.extraTodos.findIndex((t) => t.id === id);
             if (idx === -1) return;
-            const removed = state.dailyTodos[idx];
-            state.dailyTodos.splice(idx, 1);
+            const removed = state.extraTodos[idx];
+            state.extraTodos.splice(idx, 1);
             logHistory('deleted', removed.title, removed.date);
             saveState();
             renderAll();
@@ -1358,7 +1388,6 @@
           edited: { text: 'แก้ไขรายการ', bg: 'var(--bg-card)', color: 'var(--text-muted)' },
           deleted: { text: 'ลบรายการ', bg: 'var(--danger-soft)', color: 'var(--danger)' },
         };
-
         list.innerHTML = state.history.slice(0, 100).map((h) => {
           const badge = actionLabels[h.action] || actionLabels.edited;
           const timeStr = new Date(h.timestamp).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' });
@@ -1377,35 +1406,35 @@
       function openEditModal(kind, id) {
         document.getElementById('edit-kind').value = kind;
         document.getElementById('edit-id').value = id;
-        const dailyFields = document.getElementById('edit-daily-fields');
-
-        if (kind === 'matrix') {
+        const extraFields = document.getElementById('edit-extra-fields');
+        if (kind === 'daily-matrix') {
+          const item = state.dailyMatrixTasks.find((t) => t.id === id);
+          if (!item) return;
+          document.getElementById('edit-title').value = item.title;
+          extraFields.classList.add('hidden');
+        } else if (kind === 'matrix') {
           const item = state.matrixTasks.find((t) => t.id === id);
           if (!item) return;
           document.getElementById('edit-title').value = item.title;
-          dailyFields.classList.add('hidden');
+          extraFields.classList.add('hidden');
         } else {
-          const item = state.dailyTodos.find((t) => t.id === id);
+          const item = state.extraTodos.find((t) => t.id === id);
           if (!item) return;
           document.getElementById('edit-title').value = item.title;
           document.getElementById('edit-date').value = item.date;
           document.getElementById('edit-category').value = item.category;
-          dailyFields.classList.remove('hidden');
+          extraFields.classList.remove('hidden');
         }
         document.getElementById('edit-modal').classList.remove('hidden');
       }
 
-      function closeEditModal() {
-        document.getElementById('edit-modal').classList.add('hidden');
-      }
+      function closeEditModal() { document.getElementById('edit-modal').classList.add('hidden'); }
 
       function switchTab(tabName) {
         activeTab = tabName;
-        document.querySelectorAll('.tab-btn').forEach((b) => {
-          b.classList.toggle('active', b.getAttribute('data-tab') === tabName);
-        });
-        document.getElementById('tab-matrix').classList.toggle('hidden', tabName !== 'matrix');
-        document.getElementById('tab-daily').classList.toggle('hidden', tabName !== 'daily');
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.getAttribute('data-tab') === tabName));
+        document.getElementById('tab-sheets').classList.toggle('hidden', tabName !== 'sheets');
+        document.getElementById('tab-extra').classList.toggle('hidden', tabName !== 'extra');
         document.getElementById('tab-history').classList.toggle('hidden', tabName !== 'history');
         renderAll();
       }
@@ -1414,11 +1443,12 @@
         document.getElementById('current-year-label').textContent = viewYear;
         document.getElementById('current-month-label').textContent = THAI_MONTHS[viewMonth];
         renderKPIs();
-        if (activeTab === 'matrix') {
-          renderMatrix();
+        if (activeTab === 'sheets') {
+          renderDailyMatrix();
           renderChart();
-        } else if (activeTab === 'daily') {
-          renderDailyList();
+          renderMonthlyMatrix();
+        } else if (activeTab === 'extra') {
+          renderExtraTodos();
         } else if (activeTab === 'history') {
           renderHistory();
         }
@@ -1451,17 +1481,25 @@
         btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
       });
 
+      document.getElementById('add-daily-matrix-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('daily-matrix-input');
+        const title = input.value.trim();
+        if (!title) return;
+        state.dailyMatrixTasks.push({ id: `dm-${Date.now()}`, title, checks: {} });
+        logHistory('created', `${title} (รายวัน)`, toISODate(viewYear, viewMonth, now.getDate()));
+        input.value = '';
+        saveState();
+        renderAll();
+      });
+
       document.getElementById('add-matrix-form').addEventListener('submit', (e) => {
         e.preventDefault();
         const input = document.getElementById('matrix-task-input');
         const title = input.value.trim();
         if (!title) return;
-        state.matrixTasks.push({
-          id: `m-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
-          title,
-          checks: {},
-        });
-        logHistory('created', `${title} (ตาราง 12 เดือน)`, toISODate(viewYear, viewMonth, 1));
+        state.matrixTasks.push({ id: `m-${Date.now()}`, title, checks: {} });
+        logHistory('created', `${title} (รายเดือน)`, toISODate(viewYear, viewMonth, 1));
         input.value = '';
         saveState();
         renderAll();
@@ -1470,9 +1508,7 @@
       ['bar', 'line', 'monthly'].forEach((mode) => {
         document.getElementById(`btn-chart-${mode}`).addEventListener('click', () => {
           chartMode = mode;
-          ['bar', 'line', 'monthly'].forEach((m) => {
-            document.getElementById(`btn-chart-${m}`).classList.toggle('active-accent', m === mode);
-          });
+          ['bar', 'line', 'monthly'].forEach((m) => document.getElementById(`btn-chart-${m}`).classList.toggle('active-accent', m === mode));
           renderChart();
         });
       });
@@ -1481,42 +1517,11 @@
         e.preventDefault();
         const title = document.getElementById('todo-title').value.trim();
         const date = document.getElementById('todo-date').value;
-        const priority = document.getElementById('todo-priority').value;
         const category = document.getElementById('todo-category').value.trim() || 'ส่วนตัว';
-        const repeatMonth = document.getElementById('todo-repeat-month').checked;
         if (!title || !date) return;
-
-        if (repeatMonth) {
-          const [y, m] = date.split('-').map(Number);
-          const days = getDaysInMonth(y, m - 1);
-          for (let d = 1; d <= days; d++) {
-            state.dailyTodos.push({
-              id: `d-${Date.now()}-${d}-${Math.random().toString(36).slice(2, 5)}`,
-              title,
-              date: toISODate(y, m - 1, d),
-              category,
-              priority,
-              completed: false,
-              createdAt: new Date().toISOString(),
-              completedAt: null,
-            });
-          }
-          logHistory('created', `${title} (ทุกวันในเดือน ${THAI_MONTHS[m - 1]})`, date);
-        } else {
-          state.dailyTodos.push({
-            id: `d-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-            title,
-            date,
-            category,
-            priority,
-            completed: false,
-            createdAt: new Date().toISOString(),
-            completedAt: null,
-          });
-          logHistory('created', title, date);
-        }
+        state.extraTodos.push({ id: `ex-${Date.now()}`, title, date, category, completed: false, createdAt: new Date().toISOString() });
+        logHistory('created', title, date);
         document.getElementById('todo-title').value = '';
-        document.getElementById('todo-repeat-month').checked = false;
         saveState();
         renderAll();
       });
@@ -1527,14 +1532,14 @@
         const id = document.getElementById('edit-id').value;
         const newTitle = document.getElementById('edit-title').value.trim();
         if (!newTitle) return;
-        if (kind === 'matrix') {
+        if (kind === 'daily-matrix') {
+          const item = state.dailyMatrixTasks.find((t) => t.id === id);
+          if (item) { item.title = newTitle; logHistory('edited', `${newTitle} (รายวัน)`, toISODate(viewYear, viewMonth, 1)); }
+        } else if (kind === 'matrix') {
           const item = state.matrixTasks.find((t) => t.id === id);
-          if (item) {
-            item.title = newTitle;
-            logHistory('edited', `${newTitle} (ตาราง 12 เดือน)`, toISODate(viewYear, viewMonth, 1));
-          }
+          if (item) { item.title = newTitle; logHistory('edited', `${newTitle} (รายเดือน)`, toISODate(viewYear, viewMonth, 1)); }
         } else {
-          const item = state.dailyTodos.find((t) => t.id === id);
+          const item = state.extraTodos.find((t) => t.id === id);
           if (item) {
             item.title = newTitle;
             item.date = document.getElementById('edit-date').value || item.date;
@@ -1549,21 +1554,15 @@
 
       document.getElementById('btn-close-edit').addEventListener('click', closeEditModal);
       document.getElementById('btn-cancel-edit').addEventListener('click', closeEditModal);
-      document.getElementById('btn-clear-date-filter').addEventListener('click', () => {
-        selectedDateFilter = null;
-        renderAll();
-      });
-      ['filter-status', 'filter-category', 'search-input'].forEach((id) => {
-        document.getElementById(id).addEventListener('input', renderDailyList);
-        document.getElementById(id).addEventListener('change', renderDailyList);
-      });
+      document.getElementById('btn-clear-date-filter').addEventListener('click', () => { selectedDateFilter = null; renderAll(); });
+      document.getElementById('search-input').addEventListener('input', renderExtraTodos);
 
       document.getElementById('btn-export-json').addEventListener('click', () => {
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `monthly-todolist-backup-${viewYear}.json`;
+        a.download = `daily-monthly-todo-${viewYear}.json`;
         a.click();
         URL.revokeObjectURL(url);
       });
@@ -1575,25 +1574,25 @@
         reader.onload = () => {
           try {
             const imported = JSON.parse(reader.result);
-            if (imported && Array.isArray(imported.matrixTasks)) {
-              state.matrixTasks = imported.matrixTasks;
-              state.dailyTodos = Array.isArray(imported.dailyTodos) ? imported.dailyTodos : [];
+            if (imported && Array.isArray(imported.dailyMatrixTasks)) {
+              state.dailyMatrixTasks = imported.dailyMatrixTasks;
+              state.matrixTasks = Array.isArray(imported.matrixTasks) ? imported.matrixTasks : [];
+              state.extraTodos = Array.isArray(imported.extraTodos) ? imported.extraTodos : [];
               state.history = Array.isArray(imported.history) ? imported.history : [];
               saveState();
               renderAll();
             }
-          } catch {
-            alert('ไฟล์ JSON ไม่ถูกต้อง');
-          }
+          } catch { alert('ไฟล์ JSON ไม่ถูกต้อง'); }
         };
         reader.readAsText(file);
         e.target.value = '';
       });
 
       document.getElementById('btn-clear-history').addEventListener('click', () => {
-        if (!confirm('ต้องการล้างข้อมูลรายการและประวัติทั้งหมดใช่หรือไม่?')) return;
+        if (!confirm('ต้องการล้างรายการและประวัติทั้งหมดใช่หรือไม่?')) return;
+        state.dailyMatrixTasks = [];
         state.matrixTasks = [];
-        state.dailyTodos = [];
+        state.extraTodos = [];
         state.history = [];
         saveState();
         renderAll();
